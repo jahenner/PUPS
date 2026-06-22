@@ -3,8 +3,8 @@ import '@material/web/list/list-item.js';
 import '@material/web/divider/divider.js';
 import '@material/web/switch/switch.js';
 import '@material/web/icon/icon.js';
-import '@material/web/select/outlined-select.js';
-import '@material/web/select/select-option.js';
+import '@material/web/dialog/dialog.js';
+import '@material/web/button/text-button.js';
 
 // Import the JSON file directly
 import taxonomyData from '../../../taxonomy.json';
@@ -33,10 +33,158 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (!categoryNav || !contentHeader || !contentBody) return;
 
+  // In-memory store for user's ranked preferences
+  const userRankings = new Map<string, string[]>();
+  let rankingDialog: any;
+
+  setupRankingDialog();
   renderSidebar();
   
   const firstCategory = Object.keys(taxonomy)[0] as CategoryKey;
   renderCategoryContent(firstCategory);
+
+  function setupRankingDialog() {
+    rankingDialog = document.createElement('md-dialog');
+    rankingDialog.innerHTML = `
+      <div slot="headline" id="dialog-title">Rank Options</div>
+      <div slot="content" id="dialog-content" style="display: flex; flex-direction: column; width: 100%; min-width: 300px;">
+         <p id="dialog-desc" style="margin-top: 0; margin-bottom: 16px; color: var(--md-sys-color-on-surface-variant); font-size: 14px; line-height: 20px;"></p>
+         <div id="sortable-container" style="display: flex; flex-direction: column; gap: 8px;"></div>
+      </div>
+      <div slot="actions">
+        <md-text-button id="dialog-cancel">Cancel</md-text-button>
+        <md-text-button id="dialog-save">Save</md-text-button>
+      </div>
+    `;
+    document.body.appendChild(rankingDialog);
+
+    // Inject CSS specifically for the drag-and-drop elements
+    const style = document.createElement('style');
+    style.textContent = `
+      .draggable-item {
+        padding: 12px 16px;
+        background: var(--md-sys-color-surface-container-high, #ECE6F0);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        cursor: grab;
+        user-select: none;
+        border: 2px solid transparent;
+        transition: background 0.2s, border-color 0.2s, opacity 0.2s;
+      }
+      .draggable-item:active { cursor: grabbing; }
+      .draggable-item.dragging { opacity: 0.4; }
+      .draggable-item.drag-over { 
+        border-color: var(--md-sys-color-primary, #6750A4); 
+        background: var(--md-sys-color-secondary-container, #E8DEF8); 
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function openRankingDialog(settingName: string, description: string, currentRanking: string[]) {
+    const titleEl = document.getElementById('dialog-title');
+    const descEl = document.getElementById('dialog-desc');
+    const container = document.getElementById('sortable-container');
+    let saveBtn = document.getElementById('dialog-save');
+    let cancelBtn = document.getElementById('dialog-cancel');
+
+    if (!titleEl || !descEl || !container || !saveBtn || !cancelBtn) return;
+
+    titleEl.innerText = settingName;
+    
+    // Inject the description along with a styled MD3 informational card explaining the fallback logic
+    descEl.innerHTML = `
+      ${description}
+      <div style="margin-top: 12px; padding: 12px; background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); border-radius: 8px; font-size: 13px; display: flex; gap: 8px; align-items: start;">
+        <md-icon class="material-symbols-outlined" style="font-size: 18px;">info</md-icon>
+        <div>
+          <strong>How Ranking Works:</strong> Drag and drop the options below to prioritize them. If a specific platform does not support your #1 choice, PUPS will automatically fall back to your next highest available preference.
+        </div>
+      </div>
+    `;
+
+    let items = [...currentRanking];
+    let draggedItemIndex: number | null = null;
+
+    function renderList() {
+      container!.innerHTML = '';
+      items.forEach((optText, index) => {
+        const el = document.createElement('div');
+        el.className = 'draggable-item';
+        el.draggable = true;
+        el.innerHTML = `
+          <md-icon class="material-symbols-outlined" style="color: var(--md-sys-color-on-surface-variant);">drag_indicator</md-icon>
+          <span style="flex:1; margin-left: 12px;"><b>${index + 1}.</b> ${optText}</span>
+        `;
+
+        // Native Drag and Drop Event Listeners
+        el.addEventListener('dragstart', (e) => {
+          draggedItemIndex = index;
+          el.classList.add('dragging');
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', ''); // Required for Firefox
+          }
+        });
+
+        el.addEventListener('dragend', () => {
+          draggedItemIndex = null;
+          el.classList.remove('dragging');
+          container!.querySelectorAll('.draggable-item').forEach(i => i.classList.remove('drag-over'));
+        });
+
+        el.addEventListener('dragover', (e) => {
+          e.preventDefault(); // Necessary to allow dropping
+          if (draggedItemIndex === null || draggedItemIndex === index) return;
+          el.classList.add('drag-over');
+        });
+
+        el.addEventListener('dragleave', () => {
+          el.classList.remove('drag-over');
+        });
+
+        el.addEventListener('drop', (e) => {
+          e.preventDefault();
+          if (draggedItemIndex === null || draggedItemIndex === index) return;
+
+          // Reorder the array based on drop position
+          const draggedItem = items[draggedItemIndex];
+          items.splice(draggedItemIndex, 1);
+          items.splice(index, 0, draggedItem);
+
+          renderList(); // Re-render the dialog list to show new order
+        });
+
+        container!.appendChild(el);
+      });
+    }
+
+    renderList();
+
+    // Clone buttons to safely remove old event listeners from previous dialog opens
+    const newSaveBtn = saveBtn.cloneNode(true);
+    const newCancelBtn = cancelBtn.cloneNode(true);
+    saveBtn.replaceWith(newSaveBtn);
+    cancelBtn.replaceWith(newCancelBtn);
+
+    newSaveBtn.addEventListener('click', () => {
+      userRankings.set(settingName, items);
+      rankingDialog.close();
+      
+      // Re-render the current category so the "#1 Priority" text updates
+      const activeNav = document.querySelector('.nav-item[active]') as HTMLElement;
+      if (activeNav && activeNav.dataset.categoryKey) {
+        renderCategoryContent(activeNav.dataset.categoryKey as CategoryKey);
+      }
+    });
+
+    newCancelBtn.addEventListener('click', () => {
+      rankingDialog.close();
+    });
+
+    rankingDialog.show();
+  }
 
   function renderSidebar() {
     if (!categoryNav) return;
@@ -97,7 +245,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const listContainer = document.createElement('md-list');
 
       Object.entries(settings).forEach(([settingName, settingData], index) => {
-        // Cast the settingData so TypeScript knows its shape
         const setting = settingData as { type: string, description: string, options?: string[] };
 
         const listItem = document.createElement('md-list-item');
@@ -113,39 +260,40 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const supportingText = document.createElement('div');
         supportingText.slot = 'supporting-text';
-        supportingText.innerText = setting.description;
 
         listItem.appendChild(avatar);
         listItem.appendChild(headline);
         listItem.appendChild(supportingText);
 
-        // Render the correct UI component based on the taxonomy type
         if (setting.type === "Bool") {
+          supportingText.innerText = setting.description;
+          
           const switchControl = document.createElement('md-switch');
           switchControl.slot = 'end';
           listItem.appendChild(switchControl);
+        
         } else if (setting.type === "RankedList" && setting.options) {
-          const selectControl = document.createElement('md-outlined-select');
-          selectControl.slot = 'end';
-          // Make it look clean by removing the floating label
-          selectControl.style.width = '200px';
+          // Initialize default ranking in memory if it doesn't exist
+          if (!userRankings.has(settingName)) {
+            userRankings.set(settingName, [...setting.options]);
+          }
 
-          setting.options.forEach((optText) => {
-            const option = document.createElement('md-select-option');
-            option.value = optText;
-            
-            const optionHeadline = document.createElement('div');
-            optionHeadline.slot = 'headline';
-            optionHeadline.innerText = optText;
-            
-            option.appendChild(optionHeadline);
-            selectControl.appendChild(option);
-          });
-
-          // Pre-select the first option as default
-          selectControl.value = setting.options[0];
+          // Show the description AND the current #1 Fallback choice
+          const currentTopChoice = userRankings.get(settingName)![0];
+          supportingText.innerText = `${setting.description}\nCurrently selected: ${currentTopChoice}`;
           
-          listItem.appendChild(selectControl);
+          // Make the whole list item clickable
+          listItem.setAttribute('type', 'button');
+
+          const chevronControl = document.createElement('md-icon');
+          chevronControl.slot = 'end';
+          chevronControl.className = 'material-symbols-outlined';
+          chevronControl.innerText = 'chevron_right';
+          listItem.appendChild(chevronControl);
+
+          listItem.addEventListener('click', () => {
+            openRankingDialog(settingName, setting.description, userRankings.get(settingName)!);
+          });
         }
 
         listContainer.appendChild(listItem);
