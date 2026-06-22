@@ -3,8 +3,10 @@ import '@material/web/list/list-item.js';
 import '@material/web/divider/divider.js';
 import '@material/web/switch/switch.js';
 import '@material/web/icon/icon.js';
+import '@material/web/select/outlined-select.js';
+import '@material/web/select/select-option.js';
 
-// Import the JSON file directly thanks to "resolveJsonModule: true" in tsconfig
+// Import the JSON file directly
 import taxonomyData from '../../../taxonomy.json';
 
 // Define the shape of our taxonomy for TypeScript
@@ -20,7 +22,6 @@ const categoryIcons: Record<string, string> = {
   "device_and_location_permissions": "location_on"
 };
 
-// Helper function to format snake_case to Title Case
 function formatTitle(text: string): string {
   return text.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
 }
@@ -32,10 +33,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (!categoryNav || !contentHeader || !contentBody) return;
 
-  // Initialize the UI
   renderSidebar();
   
-  // Set the first category as active by default
   const firstCategory = Object.keys(taxonomy)[0] as CategoryKey;
   renderCategoryContent(firstCategory);
 
@@ -51,7 +50,6 @@ document.addEventListener('DOMContentLoaded', () => {
       listItem.setAttribute('type', 'button');
       if (isFirst) listItem.setAttribute('active', 'true');
       
-      // Store the key so we know what to render when clicked
       listItem.dataset.categoryKey = key;
 
       listItem.innerHTML = `
@@ -60,11 +58,8 @@ document.addEventListener('DOMContentLoaded', () => {
       `;
 
       listItem.addEventListener('click', () => {
-        // Remove active state from all items
         document.querySelectorAll('.nav-item').forEach(el => el.removeAttribute('active'));
-        // Add active state to clicked item
         listItem.setAttribute('active', 'true');
-        // Render content
         renderCategoryContent(key as CategoryKey);
       });
 
@@ -79,7 +74,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const formattedCategoryTitle = formatTitle(categoryKey);
     const initialLetter = formattedCategoryTitle.charAt(0);
 
-    // 1. Render the Header Banner
     contentHeader.innerHTML = `
       <div class="header-avatar">${initialLetter}</div>
       <div class="header-text">
@@ -88,7 +82,6 @@ document.addEventListener('DOMContentLoaded', () => {
       </div>
     `;
 
-    // 2. Render the Subcategories and Settings
     contentBody.innerHTML = '';
 
     Object.entries(categoryData.subcategories).forEach(([subCategoryKey, settings]) => {
@@ -104,47 +97,59 @@ document.addEventListener('DOMContentLoaded', () => {
       const listContainer = document.createElement('md-list');
 
       Object.entries(settings).forEach(([settingName, settingData], index) => {
-        const settingType = (settingData as any).type;
-        const settingDescription = (settingData as any).description;
+        // Cast the settingData so TypeScript knows its shape
+        const setting = settingData as { type: string, description: string, options?: string[] };
 
         const listItem = document.createElement('md-list-item');
         
-        // Setup Avatar
         const avatar = document.createElement('div');
         avatar.slot = 'start';
         avatar.className = 'setting-avatar';
         avatar.innerText = initialLetter;
 
-        // Setup Text
         const headline = document.createElement('div');
         headline.slot = 'headline';
         headline.innerText = settingName;
 
         const supportingText = document.createElement('div');
         supportingText.slot = 'supporting-text';
-        supportingText.innerText = settingDescription;
+        supportingText.innerText = setting.description;
 
-        // Append base elements
         listItem.appendChild(avatar);
         listItem.appendChild(headline);
         listItem.appendChild(supportingText);
 
-        // Determine trailing UI component based on taxonomy type
-        if (settingType === "Bool") {
+        // Render the correct UI component based on the taxonomy type
+        if (setting.type === "Bool") {
           const switchControl = document.createElement('md-switch');
           switchControl.slot = 'end';
           listItem.appendChild(switchControl);
-        } else if (settingType === "[List Selection]") {
-          const chevronIcon = document.createElement('md-icon');
-          chevronIcon.slot = 'end';
-          chevronIcon.className = 'material-symbols-outlined';
-          chevronIcon.innerText = 'chevron_right';
-          listItem.appendChild(chevronIcon);
+        } else if (setting.type === "RankedList" && setting.options) {
+          const selectControl = document.createElement('md-outlined-select');
+          selectControl.slot = 'end';
+          // Make it look clean by removing the floating label
+          selectControl.style.width = '200px';
+
+          setting.options.forEach((optText) => {
+            const option = document.createElement('md-select-option');
+            option.value = optText;
+            
+            const optionHeadline = document.createElement('div');
+            optionHeadline.slot = 'headline';
+            optionHeadline.innerText = optText;
+            
+            option.appendChild(optionHeadline);
+            selectControl.appendChild(option);
+          });
+
+          // Pre-select the first option as default
+          selectControl.value = setting.options[0];
+          
+          listItem.appendChild(selectControl);
         }
 
         listContainer.appendChild(listItem);
 
-        // Add a divider if it's not the last item
         if (index < Object.entries(settings).length - 1) {
           const divider = document.createElement('md-divider');
           listContainer.appendChild(divider);

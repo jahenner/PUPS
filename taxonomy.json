@@ -39,8 +39,13 @@
                         "description": "Allow tracking cookies to measure the effectiveness of marketing campaigns."
                     },
                     "Who Can See Your Interactions With Ads": {
-                        "type": "[List Selection]",
-                        "description": "Control who can see when you like, comment on, or click an advertisement."
+                        "type": "RankedList",
+                        "description": "Control who can see when you like, comment on, or click an advertisement.",
+                        "options": [
+                            "Only Me",
+                            "Friends / Connections",
+                            "Public"
+                        ]
                     }
                 },
                 "profile_based_targeting": {
@@ -145,16 +150,34 @@
             "subcategories": {
                 "history_and_recording_retention": {
                     "How Long To Keep Voice Recordings": {
-                        "type": "[List Selection]",
-                        "description": "Define the time limit before your voice recordings are automatically deleted."
+                        "type": "RankedList",
+                        "description": "Define the time limit before your voice recordings are automatically deleted.",
+                        "options": [
+                            "Do Not Store",
+                            "3 Months",
+                            "18 Months",
+                            "Keep Until I Delete"
+                        ]
                     },
                     "How Long To Keep 3rd Party Voice Recordings": {
-                        "type": "[List Selection]",
-                        "description": "Define the retention period for voice data collected via third-party integrations."
+                        "type": "RankedList",
+                        "description": "Define the retention period for voice data collected via third-party integrations.",
+                        "options": [
+                            "Do Not Store",
+                            "3 Months",
+                            "18 Months",
+                            "Keep Until I Delete"
+                        ]
                     },
                     "How Long To Keep Detected Sounds Recordings": {
-                        "type": "[List Selection]",
-                        "description": "Define how long background audio and detected sounds are stored."
+                        "type": "RankedList",
+                        "description": "Define how long background audio and detected sounds are stored.",
+                        "options": [
+                            "Do Not Store",
+                            "3 Months",
+                            "18 Months",
+                            "Keep Until I Delete"
+                        ]
                     }
                 },
                 "activity_and_usage_tracking": {
@@ -178,34 +201,76 @@
             "subcategories": {
                 "basic_profile_information": {
                     "Visibility of Email Address": {
-                        "type": "[List Selection]",
-                        "description": "Control who can see the email address associated with your account."
+                        "type": "RankedList",
+                        "description": "Control who can see the email address associated with your account.",
+                        "options": [
+                            "Private / Only Me",
+                            "Direct Connections / Friends",
+                            "Network / Friends of Friends",
+                            "Public / Everyone"
+                        ]
                     },
                     "Visibility of Birthday": {
-                        "type": "[List Selection]",
-                        "description": "Control who can see your date of birth."
+                        "type": "RankedList",
+                        "description": "Control who can see your date of birth.",
+                        "options": [
+                            "Private / Only Me",
+                            "Direct Connections / Friends",
+                            "Network / Friends of Friends",
+                            "Public / Everyone"
+                        ]
                     },
                     "Visibility of Hometown & Current City": {
-                        "type": "[List Selection]",
-                        "description": "Control who can view your location information."
+                        "type": "RankedList",
+                        "description": "Control who can view your location information.",
+                        "options": [
+                            "Private / Only Me",
+                            "Direct Connections / Friends",
+                            "Network / Friends of Friends",
+                            "Public / Everyone"
+                        ]
                     },
                     "Visibility of Relationship Status": {
-                        "type": "[List Selection]",
-                        "description": "Control who can view your relationship status."
+                        "type": "RankedList",
+                        "description": "Control who can view your relationship status.",
+                        "options": [
+                            "Private / Only Me",
+                            "Direct Connections / Friends",
+                            "Network / Friends of Friends",
+                            "Public / Everyone"
+                        ]
                     },
                     "Visibility of Work & Education History": {
-                        "type": "[List Selection]",
-                        "description": "Control who can see your employment and educational background."
+                        "type": "RankedList",
+                        "description": "Control who can see your employment and educational background.",
+                        "options": [
+                            "Private / Only Me",
+                            "Direct Connections / Friends",
+                            "Network / Friends of Friends",
+                            "Public / Everyone"
+                        ]
                     }
                 },
                 "content_and_sharing": {
                     "Who Can See Future Content": {
-                        "type": "[List Selection]",
-                        "description": "Set the default audience for any new posts or content you create."
+                        "type": "RankedList",
+                        "description": "Set the default audience for any new posts or content you create.",
+                        "options": [
+                            "Private / Only Me",
+                            "Direct Connections / Friends",
+                            "Network / Friends of Friends",
+                            "Public / Everyone"
+                        ]
                     },
                     "Who Can See Your Short Lived Content": {
-                        "type": "[List Selection]",
-                        "description": "Set the audience for stories or disappearing content."
+                        "type": "RankedList",
+                        "description": "Set the audience for stories or disappearing content.",
+                        "options": [
+                            "Private / Only Me",
+                            "Direct Connections / Friends",
+                            "Network / Friends of Friends",
+                            "Public / Everyone"
+                        ]
                     },
                     "Show Reviews To Public": {
                         "type": "Bool",
@@ -226,50 +291,98 @@
                 },
                 "network_and_discoverability": {
                     "Who Can See Your Friends List": {
-                        "type": "[List Selection]",
-                        "description": "Control who can view your list of connections."
+                        "type": "RankedList",
+                        "description": "Control who can view your list of connections.",
+                        "options": [
+                            "Private / Only Me",
+                            "Direct Connections / Friends",
+                            "Network / Friends of Friends",
+                            "Public / Everyone"
+                        ]
                     },
                     "Who Can See People & Pages You Follow": {
-                        "type": "[List Selection]",
-                        "description": "Control who can see the accounts and pages you subscribe to."
+                        "type": "RankedList",
+                        "description": "Control who can see the accounts and pages you subscribe to.",
+                        "options": [
+                            "Private / Only Me",
+                            "Direct Connections / Friends",
+                            "Network / Friends of Friends",
+                            "Public / Everyone"
+                        ]
                     },
                     "Who Can Follow You & See Your Followers": {
-                        "type": "[List Selection]",
-                        "description": "Define who is allowed to follow your profile."
+                        "type": "RankedList",
+                        "description": "Define who is allowed to follow your profile.",
+                        "options": [
+                            "Private / Only Me",
+                            "Direct Connections / Friends",
+                            "Network / Friends of Friends",
+                            "Public / Everyone"
+                        ]
                     },
                     "Who Can Send You Friend Requests": {
-                        "type": "[List Selection]",
-                        "description": "Restrict who can initiate a connection request with you."
+                        "type": "RankedList",
+                        "description": "Restrict who can initiate a connection request with you.",
+                        "options": [
+                            "Private / Only Me",
+                            "Direct Connections / Friends",
+                            "Network / Friends of Friends",
+                            "Public / Everyone"
+                        ]
                     },
                     "Allow Using Email Address or Phone Number To Find You": {
-                        "type": "[List Selection]",
-                        "description": "Permit users to look up your profile using your contact information."
+                        "type": "RankedList",
+                        "description": "Permit users to look up your profile using your contact information.",
+                        "options": [
+                            "Private / Only Me",
+                            "Direct Connections / Friends",
+                            "Network / Friends of Friends",
+                            "Public / Everyone"
+                        ]
                     },
                     "Allow Search Engines To Link To Your Profile": {
-                        "type": "[List Selection]",
+                        "type": "Bool",
                         "description": "Allow your profile to appear in external search engines like Google."
                     }
                 },
                 "tagging_and_engagement": {
                     "Review Other's Added Information On Your Content Before They Go Public": {
-                        "type": "[List Selection]",
+                        "type": "Bool",
                         "description": "Require your approval before tags on your posts become visible."
                     },
                     "Who Can Comment On Your Public Content": {
-                        "type": "[List Selection]",
-                        "description": "Control who is allowed to leave comments on your public posts."
+                        "type": "RankedList",
+                        "description": "Control who is allowed to leave comments on your public posts.",
+                        "options": [
+                            "Only Me",
+                            "Friends / Connections",
+                            "Network / Friends of Friends",
+                            "Public / Everyone"
+                        ]
                     },
                     "Who Can Add Content To Your Profile": {
-                        "type": "[List Selection]",
-                        "description": "Control who can post directly to your timeline or profile."
+                        "type": "RankedList",
+                        "description": "Control who can post directly to your timeline or profile.",
+                        "options": [
+                            "Only Me",
+                            "Friends / Connections",
+                            "Network / Friends of Friends",
+                            "Public / Everyone"
+                        ]
                     },
                     "Visibility of Reactions On Your Content": {
-                        "type": "[List Selection]",
+                        "type": "Bool",
                         "description": "Control whether the total count of likes/reactions is visible to others."
                     },
                     "Who Can Get Notifications When You Add Content": {
-                        "type": "[List Selection]",
-                        "description": "Define who receives an alert when you post new content."
+                        "type": "RankedList",
+                        "description": "Define who receives an alert when you post new content.",
+                        "options": [
+                            "Only Me",
+                            "Friends / Connections",
+                            "Network / Friends of Friends",
+                            "Public / Everyone"
+                        ]
                     }
                 },
                 "messaging_permissions": {
