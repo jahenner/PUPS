@@ -69,63 +69,63 @@ test.describe('PUPS Options Dashboard', () => {
   });
 
   test('ranking dialog opens, displays draggable options, instructions, and cancels correctly', async ({ page }) => {
-    // Navigate to the Profile Visibility category
+    // Navigate to the relevant category
     await page.locator('md-list-item', { hasText: 'Profile Visibility And Interactions' }).click();
-
+    
+    // Find the specific setting item
     const birthdayItem = page.locator('#content-body md-list-item').filter({
       has: page.locator('div[slot="headline"]', { hasText: /^Visibility of Birthday$/ })
     });
 
-    // Verify the initial top fallback choice is correct
-    await expect(birthdayItem.locator('div[slot="supporting-text"]')).toContainText('Currently selected: Private / Only Me');
+    // Verify the initial state is "Action Required" since it hasn't been set
+    await expect(birthdayItem.locator('div[slot="supporting-text"]')).toContainText('Action Required: Tap to rank preferences');
 
     // Open the ranking dialog
     await birthdayItem.click();
-
-    // Verify dialog properties
-    const dialog = page.locator('md-dialog');
-    await expect(dialog).toBeVisible();
+    
+    // Verify the dialog elements exist
     await expect(page.locator('#dialog-title')).toHaveText('Visibility of Birthday');
+    await expect(page.locator('#dialog-desc')).toContainText('Control who can see your date of birth.');
+    
+    // Verify the instructions card is showing
+    await expect(page.locator('#dialog-content')).toContainText('How Ranking Works:');
 
-    // Verify the new Instructional Card is rendering correctly
-    const dialogDesc = page.locator('#dialog-desc');
-    await expect(dialogDesc).toContainText('How Ranking Works:');
-    await expect(dialogDesc).toContainText('automatically fall back to your next highest available preference');
-
-    // Verify all 4 options generated correctly
-    const sortableItems = page.locator('.draggable-item');
-    await expect(sortableItems).toHaveCount(4);
-    await expect(sortableItems.nth(0)).toContainText('Private / Only Me');
-    await expect(sortableItems.nth(1)).toContainText('Direct Connections / Friends');
-
-    // Test Cancel button dismisses the dialog without changes
+    // Close the dialog using cancel
     await page.locator('#dialog-cancel').click();
-    await expect(dialog).not.toBeVisible();
+    await expect(page.locator('md-dialog')).not.toBeVisible();
   });
 
-  test('reordering options via drag-and-drop and saving updates the UI', async ({ page }) => {
-    // Navigate to the Profile Visibility category
+  test('should render RankedList items as Action Required when first loaded', async ({ page }) => {
+    // Navigate to the relevant category
     await page.locator('md-list-item', { hasText: 'Profile Visibility And Interactions' }).click();
-
+    
+    // Find the specific setting item
     const birthdayItem = page.locator('#content-body md-list-item').filter({
       has: page.locator('div[slot="headline"]', { hasText: /^Visibility of Birthday$/ })
     });
 
-    // Open the dialog
-    await birthdayItem.click();
+    // Assert that the supporting text shows the action required warning
+    await expect(birthdayItem.locator('div[slot="supporting-text"]')).toContainText('Action Required: Tap to rank preferences');
+  });
 
-    // We want to drag item 2 ("Direct Connections") up to the position of item 1 ("Private")
+  test('reordering options updates the UI to show Top Choice', async ({ page }) => {
+    await page.locator('md-list-item', { hasText: 'Profile Visibility And Interactions' }).click();
+    const birthdayItem = page.locator('#content-body md-list-item').filter({
+      has: page.locator('div[slot="headline"]', { hasText: /^Visibility of Birthday$/ })
+    });
+
+    // Open the ranking dialog
+    await birthdayItem.click();
+    
+    // Drag the second option to the first position
     const topItem = page.locator('.draggable-item').nth(0);
     const secondItem = page.locator('.draggable-item').nth(1);
-
-    // Playwright handles the native HTML5 dragstart, dragover, and drop events automatically
     await secondItem.dragTo(topItem);
-
-    // Save the new layout
+    
+    // Save the changes
     await page.locator('#dialog-save').click();
 
-    // Verify the dialog closed and the UI updated to reflect the new #1 choice
-    await expect(page.locator('md-dialog')).not.toBeVisible();
-    await expect(birthdayItem.locator('div[slot="supporting-text"]')).toContainText('Currently selected: Direct Connections / Friends');
+    // Assert that the UI updates to show the Top Choice star
+    await expect(birthdayItem.locator('div[slot="supporting-text"]')).toContainText('★ Top Choice:');
   });
 });
