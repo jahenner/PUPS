@@ -1,0 +1,164 @@
+:root {
+  --md-sys-color-surface: #FEF7FF;
+  --md-sys-color-surface-container: #F3EDF7;
+  --md-sys-color-on-surface: #1D1B20;
+  --md-sys-color-on-surface-variant: #49454F;
+  --md-sys-color-primary: #6750A4; /* Material Purple */
+  --md-sys-color-secondary-container: #E8DEF8;
+  --md-sys-color-on-secondary-container: #1D192B;
+  --md-sys-color-outline-variant: #CAC4D0;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background-color: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Side Navigation Container */
+#sidebar {
+  width: 320px;
+  background-color: var(--md-sys-color-surface-container);
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--md-sys-color-outline-variant);
+  box-sizing: border-box;
+}
+
+.sidebar-header {
+  padding: 24px 28px 16px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.nav-section-title {
+  padding: 16px 28px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface-variant);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Custom styling for the active state to match Figma */
+.nav-item {
+  margin: 0 12px;
+  border-radius: 100px; /* Pill shape */
+  overflow: hidden;
+}
+.nav-item[active] {
+  background-color: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  font-weight: 500;
+}
+
+.spacer {
+  flex-grow: 1;
+}
+
+.bottom-nav {
+  display: flex;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+  padding: 8px;
+}
+.bottom-nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px;
+  font-size: 12px;
+  color: var(--md-sys-color-on-surface-variant);
+  cursor: pointer;
+}
+.bottom-nav-item:hover {
+  background-color: rgba(29, 27, 32, 0.08);
+  border-radius: 8px;
+}
+
+/* Main Content Area */
+#content {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--md-sys-color-surface);
+  overflow-y: auto;
+}
+
+#content-header {
+  padding: 32px 48px;
+  background-color: var(--md-sys-color-surface-container);
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.header-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background-color: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  font-weight: 500;
+}
+
+.header-text h1 {
+  margin: 0 0 8px 0;
+  font-size: 24px;
+  font-weight: 400;
+}
+.header-text p {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 14px;
+  max-width: 600px;
+  line-height: 20px;
+}
+
+#content-body {
+  padding: 24px 48px;
+  max-width: 900px;
+}
+
+.subcategory-section {
+  margin-bottom: 40px;
+}
+.subcategory-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface-variant);
+  margin-bottom: 8px;
+  padding-left: 16px;
+}
+
+/* Material Web Component Overrides */
+md-list {
+  background: transparent;
+  --md-list-container-color: transparent;
+}
+.setting-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 500;
+}
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
