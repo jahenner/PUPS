@@ -103,7 +103,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const listContainer = document.createElement('md-list');
 
-      Object.entries(settings).forEach(([settingName, settingType], index) => {
+      Object.entries(settings).forEach(([settingName, settingData], index) => {
+        const settingType = (settingData as any).type;
+        const settingDescription = (settingData as any).description;
+
         const listItem = document.createElement('md-list-item');
         
         // Setup Avatar
@@ -119,7 +122,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const supportingText = document.createElement('div');
         supportingText.slot = 'supporting-text';
-        supportingText.innerText = "Placeholder description for this privacy setting.";
+        supportingText.innerText = settingDescription;
 
         // Append base elements
         listItem.appendChild(avatar);

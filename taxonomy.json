@@ -1,123 +1,315 @@
 {
-  "unified_privacy_taxonomy": {
-    "advertising_and_marketing": {
-      "category_description": "Settings controlling how personal data and activity are used to personalize and display advertisements.",
-      "subcategories": {
-        "general_ad_personalization": {
-          "Personalize Ads": "Bool",
-          "Personalize Marketing": "Bool",
-          "Interest-Based Ads": "Bool",
-          "Allow Showing Ads In Other Apps": "Bool"
+    "unified_privacy_taxonomy": {
+        "advertising_and_marketing": {
+            "category_description": "Settings controlling how personal data and activity are used to personalize and display advertisements.",
+            "subcategories": {
+                "general_ad_personalization": {
+                    "Personalize Ads": {
+                        "type": "Bool",
+                        "description": "Allow platforms to use your data to show targeted advertisements."
+                    },
+                    "Personalize Marketing": {
+                        "type": "Bool",
+                        "description": "Receive personalized marketing communications based on your profile."
+                    },
+                    "Interest-Based Ads": {
+                        "type": "Bool",
+                        "description": "See ads tailored to your inferred interests and past browsing behavior."
+                    },
+                    "Allow Showing Ads In Other Apps": {
+                        "type": "Bool",
+                        "description": "Permit the platform to track and display ads to you across third-party applications."
+                    }
+                },
+                "behavioral_and_activity_targeting": {
+                    "Use Previous Chats To Personalize Ads": {
+                        "type": "Bool",
+                        "description": "Allow the platform to analyze your message history to target ads."
+                    },
+                    "Cross-Content Behavioral Ads": {
+                        "type": "Bool",
+                        "description": "Track your behavior across different content types to build an ad profile."
+                    },
+                    "Use Activity Info Given By 3rd Parties To Show Ads": {
+                        "type": "Bool",
+                        "description": "Incorporate data bought from data brokers or partners into your ad profile."
+                    },
+                    "Use Cookies for Marketing Measurements": {
+                        "type": "Bool",
+                        "description": "Allow tracking cookies to measure the effectiveness of marketing campaigns."
+                    },
+                    "Who Can See Your Interactions With Ads": {
+                        "type": "[List Selection]",
+                        "description": "Control who can see when you like, comment on, or click an advertisement."
+                    }
+                },
+                "profile_based_targeting": {
+                    "Use Employer Info For Ads": {
+                        "type": "Bool",
+                        "description": "Allow advertisers to target you based on your current or past employers."
+                    },
+                    "Use Job Title For Ads": {
+                        "type": "Bool",
+                        "description": "Allow advertisers to target you based on your stated job title."
+                    },
+                    "Use Education For Ads": {
+                        "type": "Bool",
+                        "description": "Allow advertisers to target you based on the schools you attended."
+                    },
+                    "Use Relationship Status For Ads": {
+                        "type": "Bool",
+                        "description": "Allow advertisers to target you based on your relationship status."
+                    }
+                },
+                "sensitive_ad_topics": {
+                    "Ads About Liquor, Beer, & Wine": {
+                        "type": "Bool",
+                        "description": "Allow advertisements related to alcohol."
+                    },
+                    "Ads About Parenting": {
+                        "type": "Bool",
+                        "description": "Allow advertisements related to childcare and parenting."
+                    },
+                    "Ads About Pets": {
+                        "type": "Bool",
+                        "description": "Allow advertisements related to pets and animal care."
+                    },
+                    "Ads About Social Issues, Elections, Or Politics": {
+                        "type": "Bool",
+                        "description": "Allow advertisements regarding political campaigns and social issues."
+                    },
+                    "Ads About Gambling": {
+                        "type": "Bool",
+                        "description": "Allow advertisements related to gambling or betting."
+                    },
+                    "Ads About Body Weight Control": {
+                        "type": "Bool",
+                        "description": "Allow advertisements focused on weight loss and dieting."
+                    }
+                }
+            }
         },
-        "behavioral_and_activity_targeting": {
-          "Use Previous Chats To Personalize Ads": "Bool",
-          "Cross-Content Behavioral Ads": "Bool",
-          "Use Activity Info Given By 3rd Parties To Show Ads": "Bool",
-          "Use Cookies for Marketing Measurements": "Bool",
-          "Who Can See Your Interactions With Ads": "[List Selection]"
+        "ai_and_model_training": {
+            "category_description": "Settings regarding how your content, voice, and data are used to train artificial intelligence models.",
+            "subcategories": {
+                "content_training_permissions": {
+                    "Use My Content For Training": {
+                        "type": "Bool",
+                        "description": "Allow your posts, images, and text to be used to train AI models."
+                    },
+                    "Use Voice Recording To Improve AI/Assistants": {
+                        "type": "Bool",
+                        "description": "Permit audio recordings to be reviewed and used to train voice models."
+                    },
+                    "Use Video Recording To Improve AI/Assistants": {
+                        "type": "Bool",
+                        "description": "Permit video recordings to be analyzed for AI model training."
+                    },
+                    "Use Messages To Improve Transcripts": {
+                        "type": "Bool",
+                        "description": "Allow private messages to be used to improve transcription algorithms."
+                    }
+                },
+                "media_and_context_training": {
+                    "Include Voice For Model Training": {
+                        "type": "Bool",
+                        "description": "Specifically include your unique voice profile in generative training."
+                    },
+                    "Include Video For Model Training": {
+                        "type": "Bool",
+                        "description": "Specifically include your visual likeness in generative training."
+                    },
+                    "Reference Saved Memories": {
+                        "type": "Bool",
+                        "description": "Allow AI features to contextually reference your saved history and memories."
+                    }
+                },
+                "ai_assisted_features": {
+                    "Allow AI Comment Summaries On Your Content": {
+                        "type": "Bool",
+                        "description": "Enable AI to automatically summarize comments on your posts."
+                    },
+                    "Allow AI Visual Search On Your Content": {
+                        "type": "Bool",
+                        "description": "Let other users use AI visual search on images you upload."
+                    },
+                    "Allow AI Comment Ranking": {
+                        "type": "Bool",
+                        "description": "Use AI to automatically rank and sort comments on your profile."
+                    }
+                }
+            }
         },
-        "profile_based_targeting": {
-          "Use Employer Info For Ads": "Bool",
-          "Use Job Title For Ads": "Bool",
-          "Use Education For Ads": "Bool",
-          "Use Relationship Status For Ads": "Bool"
+        "data_retention_and_usage": {
+            "category_description": "Settings managing how long the platform stores your history, voice recordings, and off-platform activity.",
+            "subcategories": {
+                "history_and_recording_retention": {
+                    "How Long To Keep Voice Recordings": {
+                        "type": "[List Selection]",
+                        "description": "Define the time limit before your voice recordings are automatically deleted."
+                    },
+                    "How Long To Keep 3rd Party Voice Recordings": {
+                        "type": "[List Selection]",
+                        "description": "Define the retention period for voice data collected via third-party integrations."
+                    },
+                    "How Long To Keep Detected Sounds Recordings": {
+                        "type": "[List Selection]",
+                        "description": "Define how long background audio and detected sounds are stored."
+                    }
+                },
+                "activity_and_usage_tracking": {
+                    "Allow App Usage Data Collection": {
+                        "type": "Bool",
+                        "description": "Allow the platform to log how frequently and how long you use the app."
+                    },
+                    "Allow Device Usage Data Collection": {
+                        "type": "Bool",
+                        "description": "Permit the collection of device-level metrics like battery and memory usage."
+                    },
+                    "Allow Off Platform Activity Data Collection": {
+                        "type": "Bool",
+                        "description": "Allow tracking of your activity on websites outside of the main application."
+                    }
+                }
+            }
         },
-        "sensitive_ad_topics": {
-          "Ads About Liquor, Beer, & Wine": "Bool",
-          "Ads About Parenting": "Bool",
-          "Ads About Pets": "Bool",
-          "Ads About Social Issues, Elections, Or Politics": "Bool",
-          "Ads About Gambling": "Bool",
-          "Ads About Body Weight Control": "Bool"
+        "profile_visibility_and_interactions": {
+            "category_description": "Settings controlling who can see your personal information, posts, and interact with you on social platforms.",
+            "subcategories": {
+                "basic_profile_information": {
+                    "Visibility of Email Address": {
+                        "type": "[List Selection]",
+                        "description": "Control who can see the email address associated with your account."
+                    },
+                    "Visibility of Birthday": {
+                        "type": "[List Selection]",
+                        "description": "Control who can see your date of birth."
+                    },
+                    "Visibility of Hometown & Current City": {
+                        "type": "[List Selection]",
+                        "description": "Control who can view your location information."
+                    },
+                    "Visibility of Relationship Status": {
+                        "type": "[List Selection]",
+                        "description": "Control who can view your relationship status."
+                    },
+                    "Visibility of Work & Education History": {
+                        "type": "[List Selection]",
+                        "description": "Control who can see your employment and educational background."
+                    }
+                },
+                "content_and_sharing": {
+                    "Who Can See Future Content": {
+                        "type": "[List Selection]",
+                        "description": "Set the default audience for any new posts or content you create."
+                    },
+                    "Who Can See Your Short Lived Content": {
+                        "type": "[List Selection]",
+                        "description": "Set the audience for stories or disappearing content."
+                    },
+                    "Show Reviews To Public": {
+                        "type": "Bool",
+                        "description": "Allow reviews you write to be publicly visible."
+                    },
+                    "Allow Others To Share Your Content": {
+                        "type": "Bool",
+                        "description": "Permit other users to reshare your posts to their own networks."
+                    },
+                    "Allow Others To Use Your Audio": {
+                        "type": "Bool",
+                        "description": "Permit other users to extract and use your original audio in their content."
+                    },
+                    "Allow Short Lived Content To Be Archived": {
+                        "type": "Bool",
+                        "description": "Automatically save your expiring content to a private archive."
+                    }
+                },
+                "network_and_discoverability": {
+                    "Who Can See Your Friends List": {
+                        "type": "[List Selection]",
+                        "description": "Control who can view your list of connections."
+                    },
+                    "Who Can See People & Pages You Follow": {
+                        "type": "[List Selection]",
+                        "description": "Control who can see the accounts and pages you subscribe to."
+                    },
+                    "Who Can Follow You & See Your Followers": {
+                        "type": "[List Selection]",
+                        "description": "Define who is allowed to follow your profile."
+                    },
+                    "Who Can Send You Friend Requests": {
+                        "type": "[List Selection]",
+                        "description": "Restrict who can initiate a connection request with you."
+                    },
+                    "Allow Using Email Address or Phone Number To Find You": {
+                        "type": "[List Selection]",
+                        "description": "Permit users to look up your profile using your contact information."
+                    },
+                    "Allow Search Engines To Link To Your Profile": {
+                        "type": "[List Selection]",
+                        "description": "Allow your profile to appear in external search engines like Google."
+                    }
+                },
+                "tagging_and_engagement": {
+                    "Review Other's Added Information On Your Content Before They Go Public": {
+                        "type": "[List Selection]",
+                        "description": "Require your approval before tags on your posts become visible."
+                    },
+                    "Who Can Comment On Your Public Content": {
+                        "type": "[List Selection]",
+                        "description": "Control who is allowed to leave comments on your public posts."
+                    },
+                    "Who Can Add Content To Your Profile": {
+                        "type": "[List Selection]",
+                        "description": "Control who can post directly to your timeline or profile."
+                    },
+                    "Visibility of Reactions On Your Content": {
+                        "type": "[List Selection]",
+                        "description": "Control whether the total count of likes/reactions is visible to others."
+                    },
+                    "Who Can Get Notifications When You Add Content": {
+                        "type": "[List Selection]",
+                        "description": "Define who receives an alert when you post new content."
+                    }
+                },
+                "messaging_permissions": {
+                    "Receive Messages From Friends Of Friends": {
+                        "type": "Bool",
+                        "description": "Allow message requests from mutual connections."
+                    },
+                    "Receive Messages From Groups": {
+                        "type": "Bool",
+                        "description": "Allow members of your groups to message you."
+                    },
+                    "Receive Messages From Pages You Follow": {
+                        "type": "Bool",
+                        "description": "Allow business pages you follow to send you messages."
+                    },
+                    "Receive Messages From Others": {
+                        "type": "Bool",
+                        "description": "Allow message requests from users outside your network."
+                    }
+                }
+            }
+        },
+        "device_and_location_permissions": {
+            "category_description": "Settings managing hardware-level permissions and geographical tracking.",
+            "subcategories": {
+                "location_tracking": {
+                    "Allow General Location Access": {
+                        "type": "Bool",
+                        "description": "Permit the application to access your device's GPS or network location."
+                    },
+                    "Share Approximate Location With 3rd Parties": {
+                        "type": "Bool",
+                        "description": "Allow your generalized location to be shared with advertising partners."
+                    },
+                    "Allow Others To See Your Listed Location": {
+                        "type": "Bool",
+                        "description": "Make your current location visible to other users on the platform."
+                    }
+                }
+            }
         }
-      }
-    },
-    "ai_and_model_training": {
-      "category_description": "Settings regarding how your content, voice, and data are used to train artificial intelligence models.",
-      "subcategories": {
-        "content_training_permissions": {
-          "Use My Content For Training": "Bool",
-          "Use Voice Recording To Improve AI/Assistants": "Bool",
-          "Use Video Recording To Improve AI/Assistants": "Bool",
-          "Use Messages To Improve Transcripts": "Bool"
-        },
-        "media_and_context_training": {
-          "Include Voice For Model Training": "Bool",
-          "Include Video For Model Training": "Bool",
-          "Reference Saved Memories": "Bool"
-        },
-        "ai_assisted_features": {
-          "Allow AI Comment Summaries On Your Content": "Bool",
-          "Allow AI Visual Search On Your Content": "Bool",
-          "Allow AI Comment Ranking": "Bool"
-        }
-      }
-    },
-    "data_retention_and_usage": {
-      "category_description": "Settings managing how long the platform stores your history, voice recordings, and off-platform activity.",
-      "subcategories": {
-        "history_and_recording_retention": {
-          "How Long To Keep Voice Recordings": "[List Selection]",
-          "How Long To Keep 3rd Party Voice Recordings": "[List Selection]",
-          "How Long To Keep Detected Sounds Recordings": "[List Selection]"
-        },
-        "activity_and_usage_tracking": {
-          "Allow App Usage Data Collection": "Bool",
-          "Allow Device Usage Data Collection": "Bool",
-          "Allow Off Platform Activity Data Collection": "Bool"
-        }
-      }
-    },
-    "profile_visibility_and_interactions": {
-      "category_description": "Settings controlling who can see your personal information, posts, and interact with you on social platforms.",
-      "subcategories": {
-        "basic_profile_information": {
-          "Visibility of Email Address": "[List Selection]",
-          "Visibility of Birthday": "[List Selection]",
-          "Visibility of Hometown & Current City": "[List Selection]",
-          "Visibility of Relationship Status": "[List Selection]",
-          "Visibility of Work & Education History": "[List Selection]"
-        },
-        "content_and_sharing": {
-          "Who Can See Future Content": "[List Selection]",
-          "Who Can See Your Short Lived Content": "[List Selection]",
-          "Show Reviews To Public": "Bool",
-          "Allow Others To Share Your Content": "Bool",
-          "Allow Others To Use Your Audio": "Bool",
-          "Allow Short Lived Content To Be Archived": "Bool"
-        },
-        "network_and_discoverability": {
-          "Who Can See Your Friends List": "[List Selection]",
-          "Who Can See People & Pages You Follow": "[List Selection]",
-          "Who Can Follow You & See Your Followers": "[List Selection]",
-          "Who Can Send You Friend Requests": "[List Selection]",
-          "Allow Using Email Address or Phone Number To Find You": "[List Selection]",
-          "Allow Search Engines To Link To Your Profile": "[List Selection]"
-        },
-        "tagging_and_engagement": {
-          "Review Other's Added Information On Your Content Before They Go Public": "[List Selection]",
-          "Who Can Comment On Your Public Content": "[List Selection]",
-          "Who Can Add Content To Your Profile": "[List Selection]",
-          "Visibility of Reactions On Your Content": "[List Selection]",
-          "Who Can Get Notifications When You Add Content": "[List Selection]"
-        },
-        "messaging_permissions": {
-          "Receive Messages From Friends Of Friends": "Bool",
-          "Receive Messages From Groups": "Bool",
-          "Receive Messages From Pages You Follow": "Bool",
-          "Receive Messages From Others": "Bool"
-        }
-      }
-    },
-    "device_and_location_permissions": {
-      "category_description": "Settings managing hardware-level permissions and geographical tracking.",
-      "subcategories": {
-        "location_tracking": {
-          "Allow General Location Access": "Bool",
-          "Share Approximate Location With 3rd Parties": "Bool",
-          "Allow Others To See Your Listed Location": "Bool"
-        }
-      }
     }
-  }
 }

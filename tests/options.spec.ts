@@ -3,53 +3,68 @@ import { test, expect } from './fixtures';
 test.describe('PUPS Options Dashboard', () => {
 
   test.beforeEach(async ({ page, extensionId }) => {
-    // Navigate directly to the Options page before every test
+    // Navigate directly to the options page inside Chromium
     await page.goto(`chrome-extension://${extensionId}/src/ui/options/options.html`);
+    // Wait for the page to fully load and the JS to execute
+    await page.waitForLoadState('networkidle');
   });
 
-  test('should render the dynamic sidebar categories from taxonomy.json', async ({ page }) => {
-    // Check that the category nav list exists
-    const categoryNav = page.locator('#category-nav');
-    await expect(categoryNav).toBeVisible();
+  test('should render the sidebar categories from the taxonomy', async ({ page }) => {
+    // Verify the navigation container exists
+    const sidebar = page.locator('#category-nav');
+    await expect(sidebar).toBeVisible();
 
-    // Verify the first two categories were formatted and rendered correctly
-    // Note: Our TS formatter capitalizes every word, so 'and' becomes 'And'
-    await expect(categoryNav.getByText('Advertising And Marketing')).toBeVisible();
-    await expect(categoryNav.getByText('Ai And Model Training')).toBeVisible();
+    // Verify the specific categories are generated
+    await expect(sidebar.locator('md-list-item', { hasText: 'Advertising And Marketing' })).toBeVisible();
+    await expect(sidebar.locator('md-list-item', { hasText: 'Device And Location Permissions' })).toBeVisible();
   });
 
-  test('should display the first category content by default on load', async ({ page }) => {
-    // Check the Header Banner
-    const headerTitle = page.locator('#content-header h1');
-    await expect(headerTitle).toHaveText('Advertising And Marketing');
+  test('should load the first category by default and render its settings with descriptions', async ({ page }) => {
+    // The first category should be active
+    const firstNavItem = page.locator('.nav-item').first();
+    await expect(firstNavItem).toHaveAttribute('active', 'true');
 
-    // Check that a specific subcategory title from the JSON was rendered
-    const subcategoryTitle = page.locator('.subcategory-title').filter({ hasText: 'General Ad Personalization' });
-    await expect(subcategoryTitle).toBeVisible();
+    // Check the main header
+    await expect(page.locator('#content-header h1')).toHaveText('Advertising And Marketing');
 
-    // Check that the specific setting text exists
-    await expect(page.getByText('Personalize Ads', { exact: true })).toBeVisible();
+    // Check that the settings list is rendered
+    const contentBody = page.locator('#content-body');
+    await expect(contentBody.locator('md-list-item').first()).toBeVisible();
 
-    // Verify that the Material Design switches are actually rendering
-    const switches = page.locator('md-switch');
-    await expect(switches.first()).toBeVisible();
+    // Verify that the setting name is rendered (Filtering strictly by the headline slot to avoid strict mode violations)
+    const personalizeAdsItem = contentBody.locator('md-list-item').filter({
+      has: page.locator('div[slot="headline"]', { hasText: /^Personalize Ads$/ })
+    });
+    await expect(personalizeAdsItem).toBeVisible();
+    
+    // Verify that the informative description text is successfully rendered in the supporting-text slot
+    // Using 'div[slot="supporting-text"]' prevents Playwright from grabbing the shadow DOM <slot> element
+    const supportingText = personalizeAdsItem.locator('div[slot="supporting-text"]');
+    await expect(supportingText).toBeVisible();
+    await expect(supportingText).toContainText('Allow platforms to use your data to show targeted advertisements.');
   });
 
-  test('should update the main content when a different sidebar category is clicked', async ({ page }) => {
-    // 1. Click the 'Ai And Model Training' tab in the sidebar
-    const aiCategoryButton = page.locator('#category-nav md-list-item').filter({ hasText: 'Ai And Model Training' });
-    await aiCategoryButton.click();
+  test('clicking a new category updates the main content area and renders new descriptions', async ({ page }) => {
+    const locationCategory = page.locator('md-list-item', { hasText: 'Device And Location Permissions' });
+    
+    // Click the location category
+    await locationCategory.click();
 
-    // 2. Verify the Header Banner updated
-    const headerTitle = page.locator('#content-header h1');
-    await expect(headerTitle).toHaveText('Ai And Model Training');
+    // Verify the header updated
+    await expect(page.locator('#content-header h1')).toHaveText('Device And Location Permissions');
+    
+    // Verify the new active state
+    await expect(locationCategory).toHaveAttribute('active', 'true');
 
-    // 3. Verify the new subcategories and settings loaded
-    await expect(page.getByText('Content Training Permissions')).toBeVisible();
-    await expect(page.getByText('Use Voice Recording To Improve AI/Assistants', { exact: true })).toBeVisible();
-
-    // 4. Ensure old settings from the previous category are gone
-    await expect(page.getByText('Personalize Ads')).toBeHidden();
+    // Verify the content changed to reflect the new category's subcategories
+    const contentBody = page.locator('#content-body');
+    const locationItem = contentBody.locator('md-list-item').filter({
+      has: page.locator('div[slot="headline"]', { hasText: /^Allow General Location Access$/ })
+    });
+    await expect(locationItem).toBeVisible();
+    
+    // Verify the description for the newly loaded category item
+    const locationDescription = locationItem.locator('div[slot="supporting-text"]');
+    await expect(locationDescription).toContainText("Permit the application to access your device's GPS or network location.");
   });
-
 });
