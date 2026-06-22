@@ -7,6 +7,7 @@ import '@material/web/button/text-button.js';
 
 import taxonomyData from '../../../taxonomy.json';
 import { savePreferences, loadPreferences } from '../../utils/storage';
+import { exportPreferences, importPreferences } from '../../utils/io';
 
 type CategoryKey = keyof typeof taxonomyData.unified_privacy_taxonomy;
 const taxonomy = taxonomyData.unified_privacy_taxonomy;
@@ -43,6 +44,42 @@ document.addEventListener('DOMContentLoaded', async () => {
   
   const firstCategory = Object.keys(taxonomy)[0] as CategoryKey;
   renderCategoryContent(firstCategory);
+
+  const settingsBtn = document.querySelector('.bottom-nav-item:last-child');
+  settingsBtn?.addEventListener('click', () => {
+    renderSettingsView();
+  });
+
+  function renderSettingsView() {
+    const contentHeader = document.getElementById('content-header');
+    const contentBody = document.getElementById('content-body');
+    if (!contentHeader || !contentBody) return;
+
+    contentHeader.innerHTML = `<h1>Settings</h1><p>Manage your PUPS configuration.</p>`;
+    contentBody.innerHTML = `
+        <div style="padding: 24px;">
+        <h3>Data Management</h3>
+        <div style="display: flex; gap: 16px; margin-top: 16px;">
+            <md-text-button id="export-btn">Export Settings</md-text-button>
+            <md-text-button id="import-btn">Import Settings</md-text-button>
+        </div>
+        </div>
+    `;
+
+    document.getElementById('export-btn')?.addEventListener('click', async () => {
+        await exportPreferences(userPreferences);
+    });
+
+    document.getElementById('import-btn')?.addEventListener('click', async () => {
+        const imported = await importPreferences();
+        if (imported) {
+        Object.assign(userPreferences, imported);
+        // Reload current category view to reflect new data
+        const activeNav = document.querySelector('.nav-item[active]') as HTMLElement;
+        if (activeNav) renderCategoryContent(activeNav.dataset.categoryKey as CategoryKey);
+        }
+    });
+    }
 
   function setupRankingDialog() {
     rankingDialog = document.createElement('md-dialog');
