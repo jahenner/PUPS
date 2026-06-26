@@ -1,0 +1,47 @@
+/* STREAMING_CHUNK:Defining root Material Design variables... */
+:root {
+--md-sys-color-surface: #FEF7FF;
+--md-sys-color-on-surface: #1D1B20;
+--md-sys-color-primary: #6750A4;
+--md-sys-color-secondary-container: #E8DEF8;
+}
+
+/* STREAMING_CHUNK:Styling the base layout and typography... */
+body {
+margin: 0;
+padding: 0;
+font-family: system-ui, -apple-system, sans-serif;
+background-color: var(--md-sys-color-surface);
+color: var(--md-sys-color-on-surface);
+display: flex;
+flex-direction: column;
+height: 100vh;
+}
+
+/* STREAMING_CHUNK:Styling the header container... */
+.header {
+padding: 24px;
+border-bottom: 1px solid #CAC4D0;
+}
+
+.header h1 {
+margin: 0;
+font-size: 20px;
+font-weight: 500;
+color: var(--md-sys-color-primary);
+}
+
+/* STREAMING_CHUNK:Styling the main content area and status cards... */
+.content {
+padding: 24px;
+flex-grow: 1;
+overflow-y: auto;
+}
+
+.status-card {
+padding: 16px;
+border-radius: 12px;
+background-color: var(--md-sys-color-secondary-container);
+font-size: 14px;
+line-height: 1.5;
+}

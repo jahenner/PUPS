@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PUPS Options</title>
+  
+  <!-- Import Material Symbols for the icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <link rel="stylesheet" href="./options.css" />
+</head>
+<body>
+
+  <!-- Left Sidebar -->
+  <nav id="sidebar">
+    <div class="sidebar-header">PUPS</div>
+    
+    <!-- Dynamically populated categories -->
+    <md-list id="category-nav"></md-list>
+
+    <div class="nav-section-title">Attached Accounts</div>
+    <md-list>
+      <md-list-item class="nav-item" type="button">
+        <md-icon slot="start" class="material-symbols-outlined">image</md-icon>
+        <div slot="headline">Facebook</div>
+      </md-list-item>
+      <md-list-item class="nav-item" type="button">
+        <md-icon slot="start" class="material-symbols-outlined">image</md-icon>
+        <div slot="headline">Amazon</div>
+      </md-list-item>
+      <md-list-item class="nav-item" type="button">
+        <md-icon slot="start" class="material-symbols-outlined">image</md-icon>
+        <div slot="headline">ChatGPT</div>
+      </md-list-item>
+      <md-list-item class="nav-item" type="button">
+        <md-icon slot="start" class="material-symbols-outlined">add_circle</md-icon>
+        <div slot="headline">Add Account</div>
+      </md-list-item>
+    </md-list>
+
+    <div class="spacer"></div>
+
+    <div class="bottom-nav">
+      <div class="bottom-nav-item">
+        <span class="material-symbols-outlined">person</span>
+        Profile
+      </div>
+      <div class="bottom-nav-item">
+        <span class="material-symbols-outlined">settings</span>
+        Settings
+      </div>
+    </div>
+  </nav>
+
+  <!-- Right Content Area -->
+  <main id="content">
+    <header id="content-header">
+      <!-- Injected by TypeScript -->
+    </header>
+    <div id="content-body">
+      <!-- Injected by TypeScript -->
+    </div>
+  </main>
+
+  <script type="module" src="options.ts"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+{
+  "name": "pups",
+  "version": "1.0.0",
+  "description": "*A Georgia Tech Practicum Project bridging the gap between broad browser privacy signals and deep, account-specific configurations.*",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "test": "playwright test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jahenner/PUPS.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/jahenner/PUPS/issues"
+  },
+  "homepage": "https://github.com/jahenner/PUPS#readme",
+  "devDependencies": {
+    "@crxjs/vite-plugin": "^2.6.1",
+    "@material/web": "^2.4.1",
+    "@playwright/test": "^1.61.0",
+    "@types/chrome": "^0.1.43",
+    "@types/node": "^25.9.3",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.16",
+    "vitest": "^4.1.9"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.2.0"
+  }
+}

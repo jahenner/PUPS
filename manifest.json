@@ -13,15 +13,22 @@
       "16": "icons/icon16.png"
     },
     "default_title": "Open PUPS Dashboard",
-    "default_popup": "popup.html"
+    "default_popup": "src/ui/popup/popup.html"
   },
   "background": {
-    "service_worker": "background.js",
+    "service_worker": "src/background/background.ts",
     "type": "module"
   },
   "side_panel": {
-    "default_path": "sidepanel.html"
+    "default_path": "src/ui/sidepanel/sidepanel.html"
   },
+  "options_page": "src/ui/options/options.html",
+  "content_scripts": [
+    {
+      "matches": ["*://chatgpt.com/*"],
+      "js": ["src/content/chatgpt.ts"]
+    }
+  ],
   "permissions": [
     "sidePanel",
     "storage",
