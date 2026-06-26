@@ -20,6 +20,7 @@ yarn-debug.log*
 yarn-error.log*
 *.bak
 pids/
+test-results/
 *.pid
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 

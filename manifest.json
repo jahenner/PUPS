@@ -23,6 +23,12 @@
     "default_path": "src/ui/sidepanel/sidepanel.html"
   },
   "options_page": "src/ui/options/options.html",
+  "content_scripts": [
+    {
+      "matches": ["*://chatgpt.com/*"],
+      "js": ["src/content/chatgpt.ts"]
+    }
+  ],
   "permissions": [
     "sidePanel",
     "storage",
