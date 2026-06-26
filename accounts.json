@@ -1,0 +1,33 @@
+{
+    "accounts": {
+        "chatgpt": {
+            "name": "ChatGPT",
+            "landing_page": "https://chatgpt.com/#settings",
+            "supported_settings": [
+                "personalize_ads",
+                "use_previous_chats_to_personalize_ads",
+                "use_cookies_for_marketing_measurements",
+                "personalize_marketing",
+                "use_my_content_for_training",
+                "use_voice_recording_to_improve_ai_assistants",
+                "use_video_recording_to_improve_ai_assistants",
+                "allow_general_location_access",
+                "reference_saved_memories"
+            ]
+        },
+        "facebook": {
+            "name": "Facebook",
+            "landing_page": "https://www.facebook.com/XXXXX",
+            "supported_settings": [
+                
+            ]
+        },
+        "amazon": {
+            "name": "Amazon",
+            "landing_page": "https://www.amazon.com/XXXXX",
+            "supported_settings": [
+                
+            ]
+        }
+    }
+}
