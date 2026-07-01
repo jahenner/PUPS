@@ -20,7 +20,7 @@
   },
   "homepage": "https://github.com/jahenner/PUPS#readme",
   "devDependencies": {
-    "@crxjs/vite-plugin": "^2.6.1",
+    "@crxjs/vite-plugin": "^2.7.0",
     "@material/web": "^2.4.1",
     "@playwright/test": "^1.61.0",
     "@types/chrome": "^0.1.43",
