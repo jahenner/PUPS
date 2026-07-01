@@ -22,7 +22,7 @@
   "devDependencies": {
     "@crxjs/vite-plugin": "^2.6.1",
     "@material/web": "^2.4.1",
-    "@playwright/test": "^1.61.0",
+    "@playwright/test": "^1.61.1",
     "@types/chrome": "^0.1.43",
     "@types/node": "^25.9.3",
     "typescript": "^6.0.3",
