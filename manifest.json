@@ -27,18 +27,27 @@
     {
       "matches": ["*://chatgpt.com/*"],
       "js": ["src/content/chatgpt.ts"]
+    },
+    {
+      "matches": ["*://*.facebook.com/*"],
+      "js": ["src/content/facebook.ts"]
+    },
+    {
+      "matches": ["*://*.amazon.com/*"],
+      "js": ["src/content/amazon.ts"]
     }
   ],
   "permissions": [
     "sidePanel",
     "storage",
     "scripting",
-    "tabs"
+    "tabs",
+    "offscreen"
   ],
   "host_permissions": [
     "*://*.facebook.com/*",
     "*://*.amazon.com/*",
-    "*://*.chatgpt.com/*",
+    "*://*.chatgpt.com/#settings*",
     "*://*.privacy.openai.com/*"
   ]
 }

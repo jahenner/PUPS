@@ -3,31 +3,217 @@
         "chatgpt": {
             "name": "ChatGPT",
             "landing_page": "https://chatgpt.com/#settings",
-            "supported_settings": [
-                "personalize_ads",
-                "use_previous_chats_to_personalize_ads",
-                "use_cookies_for_marketing_measurements",
-                "personalize_marketing",
-                "use_my_content_for_training",
-                "use_voice_recording_to_improve_ai_assistants",
-                "use_video_recording_to_improve_ai_assistants",
-                "allow_general_location_access",
-                "reference_saved_memories"
-            ]
+            "supported_settings": {
+                "personalize_ads": {
+                    "paths": [
+                        [
+                            "Data controls",
+                            "Ads controls"
+                        ]
+                    ]
+                },
+                "use_past_chats_to_personalize_ads": {
+                    "paths": [
+                        [
+                            "Data controls",
+                            "Ads controls"
+                        ]
+                    ]
+                },
+                "use_cookies_for_marketing_measurements": {
+                    "paths": [
+                        [
+                            "Data controls",
+                            "Marketing privacy"
+                        ]
+                    ]
+                },
+                "personalize_marketing": {
+                    "paths": [
+                        [
+                            "Data controls",
+                            "Marketing privacy"
+                        ]
+                    ]
+                },
+                "use_my_content_for_model_training": {
+                    "paths": [
+                        [
+                            "Data controls",
+                            "Improve the model for everyone"
+                        ]
+                    ],
+                    "ui_label": "Improve the model for everyone"
+                },
+                "use_voice_recording_to_improve_ai_assistants": {
+                    "paths": [
+                        [
+                            "Data controls",
+                            "Improve the model for everyone"
+                        ]
+                    ]
+                },
+                "use_video_recording_to_improve_ai_assistants": {
+                    "paths": [
+                        [
+                            "Data controls",
+                            "Improve the model for everyone"
+                        ]
+                    ]
+                },
+                "allow_general_location_access": {
+                    "paths": [
+                        [
+                            "Data controls"
+                        ]
+                    ],
+                    "ui_label": "Location"
+                },
+                "reference_saved_memories": {
+                    "paths": [
+                        [
+                            "Personalization"
+                        ]
+                    ],
+                    "ui_label": "Enable memory"
+                }
+            }
         },
         "facebook": {
             "name": "Facebook",
             "landing_page": "https://www.facebook.com/XXXXX",
-            "supported_settings": [
-                
-            ]
+            "supported_settings": {}
         },
         "amazon": {
             "name": "Amazon",
-            "landing_page": "https://www.amazon.com/XXXXX",
-            "supported_settings": [
-                
-            ]
+            "landing_page": "https://www.amazon.com/gp/css/homepage.html",
+            "supported_settings": {
+                "interest_based_ads": {
+                    "paths": [
+                        [
+                            "Advertising preferences"
+                        ],
+                        [
+                            "Content Library",
+                            "Privacy Settings",
+                            "Alexa Privacy",
+                            "Manage Skill Permissions and Ad Preferences"
+                        ],
+                        [
+                            "Content Library",
+                            "Privacy Settings",
+                            "Alexa Privacy",
+                            "Manage Your Alexa Data"
+                        ],
+                        [
+                            "Content Library",
+                            "Privacy Settings",
+                            "Amazon Devices Privacy",
+                            "Select a Device"
+                        ]
+                    ]
+                },
+                "cross_content_behavioral_ads": {
+                    "paths": [
+                        [
+                            "Your Ads Privacy Choices"
+                        ]
+                    ]
+                },
+                "how_long_to_keep_voice_recordings": {
+                    "paths": [
+                        [
+                            "Content Library",
+                            "Privacy Settings",
+                            "Alexa Privacy",
+                            "Manage Your Alexa Data"
+                        ]
+                    ]
+                },
+                "how_long_to_keep_detected_sounds_recordings": {
+                    "paths": [
+                        [
+                            "Content Library",
+                            "Privacy Settings",
+                            "Alexa Privacy",
+                            "Manage Your Alexa Data"
+                        ]
+                    ]
+                },
+                "include_voice_for_model_training": {
+                    "paths": [
+                        [
+                            "Content Library",
+                            "Privacy Settings",
+                            "Alexa Privacy",
+                            "Manage Your Alexa Data"
+                        ]
+                    ]
+                },
+                "use_messages_to_improve_transcripts": {
+                    "paths": [
+                        [
+                            "Content Library",
+                            "Privacy Settings",
+                            "Alexa Privacy",
+                            "Manage Your Alexa Data"
+                        ]
+                    ]
+                },
+                "share_approximate_location_with_3rd_parties": {
+                    "paths": [
+                        [
+                            "Content Library",
+                            "Privacy Settings",
+                            "Amazon Devices Privacy",
+                            "Select a Device"
+                        ]
+                    ]
+                },
+                "allow_device_usage_data_collection": {
+                    "paths": [
+                        [
+                            "Content Library",
+                            "Privacy Settings",
+                            "Amazon Devices Privacy",
+                            "Select a Device"
+                        ]
+                    ]
+                },
+                "allow_app_usage_data_collection": {
+                    "paths": [
+                        [
+                            "Content Library",
+                            "Privacy Settings",
+                            "Amazon Devices Privacy",
+                            "Select a Device"
+                        ]
+                    ]
+                },
+                "allow_others_to_see_your_listed_location": {
+                    "paths": [
+                        [
+                            "Audible membership"
+                        ]
+                    ]
+                },
+                "show_reviews_to_public": {
+                    "paths": [
+                        [
+                            "Your Content",
+                            "Edit Profile"
+                        ]
+                    ]
+                },
+                "who_can_follow_you_and_see_your_followers": {
+                    "paths": [
+                        [
+                            "Your Content",
+                            "Edit Profile"
+                        ]
+                    ]
+                }
+            }
         }
     }
 }

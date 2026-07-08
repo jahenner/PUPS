@@ -26,10 +26,10 @@
                     }
                 },
                 "behavioral_and_activity_targeting": {
-                    "Use Previous Chats To Personalize Ads": {
-                        "id": "use_previous_chats_to_personalize_ads",
+                    "Use Past Chats To Personalize Ads": {
+                        "id": "use_past_chats_to_personalize_ads",
                         "type": "Bool",
-                        "description": "Allow the platform to analyze your message history to target ads."
+                        "description": "Allow the platform to analyze your past chats to provide you with targeted ads."
                     },
                     "Cross-Content Behavioral Ads": {
                         "id": "cross_content_behavioral_ads",
@@ -117,10 +117,10 @@
             "category_description": "Settings regarding how your content, voice, and data are used to train artificial intelligence models.",
             "subcategories": {
                 "content_training_permissions": {
-                    "Use My Content For Training": {
-                        "id": "use_my_content_for_training",
+                    "Use My Content For Model Training": {
+                        "id": "use_my_content_for_model_training",
                         "type": "Bool",
-                        "description": "Allow your posts, images, and text to be used to train AI models."
+                        "description": "Allow your posts and text to be used to train and improve AI models for public use."
                     },
                     "Use Voice Recording To Improve AI/Assistants": {
                         "id": "use_voice_recording_to_improve_ai_assistants",
@@ -152,7 +152,7 @@
                     "Reference Saved Memories": {
                         "id": "reference_saved_memories",
                         "type": "Bool",
-                        "description": "Allow AI features to contextually reference your saved history and memories."
+                        "description": "Allow AI features to contextually reference your saved history and memories to personalize your experience."
                     }
                 },
                 "ai_assisted_features": {
