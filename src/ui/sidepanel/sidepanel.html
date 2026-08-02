@@ -15,11 +15,32 @@
   </div>
   
   <div class="content">
-    <div class="status-card">
-      <b>PUPS is active.</b><br>
-      We are monitoring the ChatGPT interface.
+    
+    <!-- View 1: List of Accounts -->
+    <div id="accounts-view">
+      <p style="margin-top: 0; color: var(--md-sys-color-on-surface-variant);">Select an account to configure:</p>
+      <div id="accounts-list" class="list-container"></div>
     </div>
+
+    <!-- View 2: Specific Account Settings -->
+    <div id="settings-view" style="display: none;">
+      <button id="btn-back" class="back-button">← Back to Accounts</button>
+      
+      <h2 id="selected-account-name"></h2>
+      
+      <div class="status-card">
+        <b>Guided Mode</b><br>
+        <p style="margin: 4px 0 12px 0;">Click start to begin the scan of your privacy settings.</p>
+        <button id="btn-start-scan" class="primary-button">Start Scan</button>
+        <div id="scan-results" style="display: none; margin-top: 12px; font-weight: 600; color: var(--md-sys-color-primary);"></div>
+      </div>
+
+      <h3 class="section-title">Supported Settings</h3>
+      <div id="settings-list" class="list-container"></div>
+    </div>
+
   </div>
 
+  <script type="module" src="sidepanel.ts"></script>
 </body>
 </html>

@@ -1,0 +1,608 @@
+{
+    "accounts": {
+        "chatgpt": {
+            "name": "ChatGPT",
+            "landing_page": "https://chatgpt.com/#settings",
+            "supported_settings": {
+                "personalize_ads": {
+                    "paths": [
+                        [
+                            "Data controls",
+                            "Ads controls"
+                        ]
+                    ]
+                },
+                "use_past_chats_to_personalize_ads": {
+                    "paths": [
+                        [
+                            "Data controls",
+                            "Ads controls"
+                        ]
+                    ]
+                },
+                "use_cookies_for_marketing_measurements": {
+                    "paths": [
+                        [
+                            "Data controls",
+                            "Marketing privacy"
+                        ]
+                    ]
+                },
+                "personalize_marketing": {
+                    "paths": [
+                        [
+                            "Data controls",
+                            "Marketing privacy"
+                        ]
+                    ]
+                },
+                "use_my_content_for_model_training": {
+                    "paths": [
+                        [
+                            "Data controls",
+                            "Improve the model for everyone"
+                        ]
+                    ],
+                    "ui_label": "Improve the model for everyone"
+                },
+                "use_voice_recording_to_improve_ai_assistants": {
+                    "paths": [
+                        [
+                            "Data controls",
+                            "Improve the model for everyone"
+                        ]
+                    ]
+                },
+                "use_video_recording_to_improve_ai_assistants": {
+                    "paths": [
+                        [
+                            "Data controls",
+                            "Improve the model for everyone"
+                        ]
+                    ]
+                },
+                "allow_general_location_access": {
+                    "paths": [
+                        [
+                            "Data controls"
+                        ]
+                    ],
+                    "ui_label": "Location"
+                },
+                "reference_saved_memories": {
+                    "paths": [
+                        [
+                            "Personalization"
+                        ]
+                    ],
+                    "ui_label": "Enable memory"
+                }
+            }
+        },
+        "facebook": {
+            "name": "Facebook",
+            "landing_page": "https://www.facebook.com/settings",
+            "supported_settings": {
+                "use_employer_info_for_ads": {
+                    "paths": [
+                        [
+                            "Privacy Center",
+                            "Common privacy settings",
+                            "Ads preferences",
+                            "Manage info",
+                            "Categories used to reach you",
+                            "Employer"
+                        ]
+                    ]
+                },
+                "use_job_title_for_ads": {
+                    "paths": [
+                        [
+                            "Privacy Center",
+                            "Common privacy settings",
+                            "Ads preferences",
+                            "Manage info",
+                            "Categories used to reach you",
+                            "Job title"
+                        ]
+                    ]
+                },
+                "use_education_for_ads": {
+                    "paths": [
+                        [
+                            "Privacy Center",
+                            "Common privacy settings",
+                            "Ads preferences",
+                            "Manage info",
+                            "Categories used to reach you",
+                            "Education"
+                        ]
+                    ]
+                },
+                "use_relationship_status_for_ads": {
+                    "paths": [
+                        [
+                            "Privacy Center",
+                            "Common privacy settings",
+                            "Ads preferences",
+                            "Manage info",
+                            "Categories used to reach you",
+                            "Relationship status"
+                        ]
+                    ]
+                },
+                "ads_about_liquor_beer_and_wine": {
+                    "paths": [
+                        [
+                            "Privacy Center",
+                            "Common privacy settings",
+                            "Ads preferences",
+                            "Ad topics",
+                            "Special topics"
+                        ]
+                    ]
+                },
+                "ads_about_parenting": {
+                    "paths": [
+                        [
+                            "Privacy Center",
+                            "Common privacy settings",
+                            "Ads preferences",
+                            "Ad topics",
+                            "Special topics"
+                        ]
+                    ]
+                },
+                "ads_about_pets": {
+                    "paths": [
+                        [
+                            "Privacy Center",
+                            "Common privacy settings",
+                            "Ads preferences",
+                            "Ad topics",
+                            "Special topics"
+                        ]
+                    ]
+                },
+                "ads_about_social_issues_elections_or_politics": {
+                    "paths": [
+                        [
+                            "Privacy Center",
+                            "Common privacy settings",
+                            "Ads preferences",
+                            "Ad topics",
+                            "Special topics"
+                        ]
+                    ]
+                },
+                "ads_about_gambling": {
+                    "paths": [
+                        [
+                            "Privacy Center",
+                            "Common privacy settings",
+                            "Ads preferences",
+                            "Ad topics",
+                            "Special topics"
+                        ]
+                    ]
+                },
+                "ads_about_body_weight_control": {
+                    "paths": [
+                        [
+                            "Privacy Center",
+                            "Common privacy settings",
+                            "Ads preferences",
+                            "Ad topics",
+                            "Special topics"
+                        ]
+                    ]
+                },
+                "who_can_see_your_interactions_with_ads": {
+                    "paths": [
+                        [
+                            "Privacy Center",
+                            "Common privacy settings",
+                            "Ads preferences",
+                            "Manage info",
+                            "Social interactions",
+                            "Select an account"
+                        ]
+                    ]
+                },
+                "use_activity_info_given_by_3rd_parties_to_show_ads": {
+                    "paths": [
+                        [
+                            "Privacy Center",
+                            "Common privacy settings",
+                            "Ads preferences",
+                            "Manage info",
+                            "Activity from other businesses"
+                        ]
+                    ]
+                },
+                "allow_showing_ads_in_other_apps": {
+                    "paths": [
+                        [
+                            "Privacy Center",
+                            "Common privacy settings",
+                            "Ads preferences",
+                            "Manage info",
+                            "Ads in other apps"
+                        ],
+                        [
+                            "Privacy Center",
+                            "Common privacy settings",
+                            "Ads preferences",
+                            "Manage info",
+                            "Ads about Meta"
+                        ]
+                    ]
+                },
+                "visibility_of_email_address": {
+                    "paths": [
+                        [
+                            "Privacy Center",
+                            "Common privacy settings",
+                            "Manage audience settings",
+                            "Profile information",
+                            "Email address"
+                        ]
+                    ]
+                },
+                "visibility_of_birthday": {
+                    "paths": [
+                        [
+                            "Privacy Center",
+                            "Common privacy settings",
+                            "Manage audience settings",
+                            "Profile information",
+                            "Birthday"
+                        ]
+                    ]
+                },
+                "visibility_of_relationship_status": {
+                    "paths": [
+                        [
+                            "Privacy Center",
+                            "Common privacy settings",
+                            "Manage audience settings",
+                            "Profile information",
+                            "Relationship"
+                        ]
+                    ]
+                },
+                "visibility_of_work_and_education_history": {
+                    "paths": [
+                        [
+                            "Privacy Center",
+                            "Common privacy settings",
+                            "Manage audience settings",
+                            "Profile information",
+                            "Work"
+                        ],
+                        [
+                            "Privacy Center",
+                            "Common privacy settings",
+                            "Manage audience settings",
+                            "Profile information",
+                            "Education"
+                        ]
+                    ]
+                },
+                "who_can_see_your_friends_list": {
+                    "paths": [
+                        [
+                            "Privacy Center",
+                            "Common privacy settings",
+                            "Manage audience settings",
+                            "Profile information",
+                            "Who can see your friends list?"
+                        ]
+                    ]
+                },
+                "who_can_see_people_and_pages_you_follow": {
+                    "paths": [
+                        [
+                            "Privacy Center",
+                            "Common privacy settings",
+                            "Manage audience settings",
+                            "Profile information",
+                            "Who can see the people and Pages you follow?"
+                        ]
+                    ]
+                },
+                "who_can_see_future_content": {
+                    "paths": [
+                        [
+                            "Privacy Center",
+                            "Common privacy settings",
+                            "Manage audience settings",
+                            "Posts and stories",
+                            "Who can see your future posts?"
+                        ]
+                    ]
+                },
+                "who_can_see_your_short_lived_content": {
+                    "paths": [
+                        [
+                            "Privacy Center",
+                            "Common privacy settings",
+                            "Manage audience settings",
+                            "Posts and stories",
+                            "Who can see your stories?"
+                        ],
+                        [
+                            "Reels",
+                            "Who can see your reels?"
+                        ]
+                    ]
+                },
+                "allow_others_to_share_your_content": {
+                    "paths": [
+                        [
+                            "Privacy Center",
+                            "Common privacy settings",
+                            "Manage audience settings",
+                            "Posts and stories"
+                        ],
+                        [
+                            "Reels"
+                        ]
+                    ]
+                },
+                "allow_short_lived_content_to_be_archived": {
+                    "paths": [
+                        [
+                            "Privacy Center",
+                            "Common privacy settings",
+                            "Manage audience settings",
+                            "Posts and stories"
+                        ]
+                    ]
+                },
+                "allow_ai_comment_summaries_on_your_content": {
+                    "paths": [
+                        [
+                            "Privacy Center",
+                            "Common privacy settings",
+                            "Manage audience settings",
+                            "Posts and stories"
+                        ]
+                    ]
+                },
+                "allow_ai_visual_search_on_your_content": {
+                    "paths": [
+                        [
+                            "Privacy Center",
+                            "Common privacy settings",
+                            "Manage audience settings",
+                            "Posts and stories"
+                        ]
+                    ]
+                },
+                "review_others_added_information_on_your_content_before_they_go_public": {
+                    "paths": [
+                        [
+                            "Privacy Center",
+                            "Common privacy settings",
+                            "Manage audience settings",
+                            "Review tags before they appear on your profile"
+                        ]
+                    ]
+                },
+                "allow_others_to_use_your_audio": {
+                    "paths": [
+                        [
+                            "Reels",
+                            "Allow others to use your original audio and remix your future public reels?"
+                        ]
+                    ]
+                },
+                "visibility_of_reactions_on_your_content": {
+                    "paths": [
+                        [
+                            "Reaction preferences"
+                        ]
+                    ]
+                },
+                "who_can_follow_you_and_see_your_followers": {
+                    "paths": [
+                        [
+                            "Followers and public content",
+                            "Who can follow you?"
+                        ],
+                        [
+                            "Followers and public content",
+                            "Who can see your followers on your profile?"
+                        ]
+                    ]
+                },
+                "who_can_comment_on_your_public_content": {
+                    "paths": [
+                        [
+                            "Followers and public content",
+                            "Who can comment on your public posts?"
+                        ]
+                    ]
+                },
+                "who_can_get_notifications_when_you_add_content": {
+                    "paths": [
+                        [
+                            "Followers and public content",
+                            "Public post notifications"
+                        ]
+                    ]
+                },
+                "allow_ai_comment_ranking": {
+                    "paths": [
+                        [
+                            "Followers and public content"
+                        ]
+                    ]
+                },
+                "who_can_add_content_to_your_profile": {
+                    "paths": [
+                        [
+                            "Profile and tagging",
+                            "Who can post on your profile?"
+                        ]
+                    ]
+                },
+                "who_can_send_you_friend_requests": {
+                    "paths": [
+                        [
+                            "How people find and contact you",
+                            "Who can send you friend requests?"
+                        ]
+                    ]
+                },
+                "allow_using_email_address_or_phone_number_to_find_you": {
+                    "paths": [
+                        [
+                            "How people find and contact you",
+                            "People with your email address"
+                        ],
+                        [
+                            "How people find and contact you",
+                            "People with your phone number"
+                        ]
+                    ]
+                },
+                "allow_search_engines_to_link_to_your_profile": {
+                    "paths": [
+                        [
+                            "How people find and contact you"
+                        ]
+                    ]
+                }
+            }
+        },
+        "amazon": {
+            "name": "Amazon",
+            "landing_page": "https://www.amazon.com/gp/css/homepage.html",
+            "supported_settings": {
+                "interest_based_ads": {
+                    "paths": [
+                        [
+                            "Advertising preferences"
+                        ],
+                        [
+                            "Content Library",
+                            "Privacy Settings",
+                            "Alexa Privacy",
+                            "Manage Skill Permissions and Ad Preferences"
+                        ],
+                        [
+                            "Content Library",
+                            "Privacy Settings",
+                            "Alexa Privacy",
+                            "Manage Your Alexa Data"
+                        ],
+                        [
+                            "Content Library",
+                            "Privacy Settings",
+                            "Amazon Devices Privacy"
+                        ]
+                    ]
+                },
+                "cross_content_behavioral_ads": {
+                    "paths": [
+                        [
+                            "Your Ads Privacy Choices"
+                        ]
+                    ]
+                },
+                "how_long_to_keep_voice_recordings": {
+                    "paths": [
+                        [
+                            "Content Library",
+                            "Privacy Settings",
+                            "Alexa Privacy",
+                            "Manage Your Alexa Data"
+                        ]
+                    ]
+                },
+                "how_long_to_keep_detected_sounds_recordings": {
+                    "paths": [
+                        [
+                            "Content Library",
+                            "Privacy Settings",
+                            "Alexa Privacy",
+                            "Manage Your Alexa Data"
+                        ]
+                    ]
+                },
+                "include_voice_for_model_training": {
+                    "paths": [
+                        [
+                            "Content Library",
+                            "Privacy Settings",
+                            "Alexa Privacy",
+                            "Manage Your Alexa Data"
+                        ]
+                    ]
+                },
+                "use_messages_to_improve_transcripts": {
+                    "paths": [
+                        [
+                            "Content Library",
+                            "Privacy Settings",
+                            "Alexa Privacy",
+                            "Manage Your Alexa Data"
+                        ]
+                    ]
+                },
+                "share_approximate_location_with_3rd_parties": {
+                    "paths": [
+                        [
+                            "Content Library",
+                            "Privacy Settings",
+                            "Amazon Devices Privacy"
+                        ]
+                    ]
+                },
+                "allow_device_usage_data_collection": {
+                    "paths": [
+                        [
+                            "Content Library",
+                            "Privacy Settings",
+                            "Amazon Devices Privacy"
+                        ]
+                    ]
+                },
+                "allow_app_usage_data_collection": {
+                    "paths": [
+                        [
+                            "Content Library",
+                            "Privacy Settings",
+                            "Amazon Devices Privacy"
+                        ]
+                    ]
+                },
+                "allow_others_to_see_your_listed_location": {
+                    "paths": [
+                        [
+                            "Audible membership"
+                        ]
+                    ]
+                },
+                "show_reviews_to_public": {
+                    "paths": [
+                        [
+                            "Your Content",
+                            "Edit Profile"
+                        ]
+                    ]
+                },
+                "who_can_follow_you_and_see_your_followers": {
+                    "paths": [
+                        [
+                            "Your Content",
+                            "Edit Profile"
+                        ]
+                    ]
+                }
+            }
+        }
+    }
+}

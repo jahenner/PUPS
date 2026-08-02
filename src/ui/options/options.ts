@@ -6,7 +6,7 @@ import '@material/web/dialog/dialog.js';
 import '@material/web/button/text-button.js';
 
 import taxonomyData from '../../../taxonomy.json';
-import { savePreferences, loadPreferences } from '../../utils/storage';
+import { savePreferences, loadPreferences, getActivityLogs, clearActivityLogs } from '../../utils/storage';
 import { exportPreferences, importPreferences } from '../../utils/io';
 
 type CategoryKey = keyof typeof taxonomyData.unified_privacy_taxonomy;
@@ -50,19 +50,47 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderSettingsView();
   });
 
-  function renderSettingsView() {
+  async function renderSettingsView() {
     const contentHeader = document.getElementById('content-header');
     const contentBody = document.getElementById('content-body');
     if (!contentHeader || !contentBody) return;
 
-    contentHeader.innerHTML = `<h1>Settings</h1><p>Manage your PUPS configuration.</p>`;
+    // Fetch and format the automated activity history
+    const logs = await getActivityLogs();
+    let logsHtml = '';
+    
+    if (logs.length === 0) {
+        logsHtml = '<p style="color: var(--md-sys-color-on-surface-variant); font-size: 14px; margin: 16px;">No recent automated activity.</p>';
+    } else {
+        logsHtml = logs.map(log => {
+            const dateStr = new Date(log.timestamp).toLocaleString();
+            const stateStr = log.newState === true ? 'ON' : (log.newState === false ? 'OFF' : log.newState);
+            const title = formatTitle(log.settingId);
+            return `
+                <div style="padding: 12px 16px; border-bottom: 1px solid var(--md-sys-color-outline-variant);">
+                    <div style="font-size: 12px; color: var(--md-sys-color-on-surface-variant); margin-bottom: 4px;">${dateStr} &bull; <strong>${log.platform}</strong></div>
+                    <div style="font-weight: 500; font-size: 14px; color: var(--md-sys-color-on-surface);">
+                        ${title} updated to <span style="color: var(--md-sys-color-primary); font-weight: 600;">${stateStr}</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    contentHeader.innerHTML = `<h1>Settings</h1><p>Manage your PUPS configuration and view recent automation history.</p>`;
     contentBody.innerHTML = `
         <div style="padding: 24px;">
-        <h3>Data Management</h3>
-        <div style="display: flex; gap: 16px; margin-top: 16px;">
-            <md-text-button id="export-btn">Export Settings</md-text-button>
-            <md-text-button id="import-btn">Import Settings</md-text-button>
-        </div>
+            <h3>Data Management</h3>
+            <div style="display: flex; gap: 16px; margin-top: 16px;">
+                <md-text-button id="export-btn">Export Settings</md-text-button>
+                <md-text-button id="import-btn">Import Settings</md-text-button>
+            </div>
+            
+            <h3 style="margin-top: 40px; margin-bottom: 16px;">Automation Log</h3>
+            <div id="log-container" style="max-height: 400px; overflow-y: auto; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 8px; background-color: var(--md-sys-color-surface);">
+                ${logsHtml}
+            </div>
+            ${logs.length > 0 ? `<div style="margin-top: 16px; display: flex; justify-content: flex-end;"><md-text-button id="clear-logs-btn" style="--md-text-button-label-text-color: var(--md-sys-color-error);">Clear History</md-text-button></div>` : ''}
         </div>
     `;
 
@@ -73,13 +101,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('import-btn')?.addEventListener('click', async () => {
         const imported = await importPreferences();
         if (imported) {
-        Object.assign(userPreferences, imported);
-        // Reload current category view to reflect new data
-        const activeNav = document.querySelector('.nav-item[active]') as HTMLElement;
-        if (activeNav) renderCategoryContent(activeNav.dataset.categoryKey as CategoryKey);
+            Object.assign(userPreferences, imported);
+            // Reload current category view to reflect new data
+            const activeNav = document.querySelector('.nav-item[active]') as HTMLElement;
+            if (activeNav) renderCategoryContent(activeNav.dataset.categoryKey as CategoryKey);
         }
     });
-    }
+
+    document.getElementById('clear-logs-btn')?.addEventListener('click', async () => {
+        await clearActivityLogs();
+        renderSettingsView(); // Refresh the log UI instantly
+    });
+  }
 
   function setupRankingDialog() {
     rankingDialog = document.createElement('md-dialog');
@@ -104,7 +137,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.body.appendChild(rankingDialog);
   }
 
-  function openRankingDialog(settingName: string, description: string, currentRanking: string[]) {
+  function openRankingDialog(settingId: string, settingName: string, description: string, currentRanking: string[]) {
     const titleEl = document.getElementById('dialog-title');
     const descEl = document.getElementById('dialog-desc');
     const container = document.getElementById('sortable-container');
@@ -154,7 +187,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     cancelBtn.replaceWith(newCancelBtn);
 
     newSaveBtn.addEventListener('click', async () => {
-      userPreferences[settingName] = items;
+      userPreferences[settingId] = items;
       await savePreferences(userPreferences);
       rankingDialog.close();
       const activeNav = document.querySelector('.nav-item[active]') as HTMLElement;
@@ -194,7 +227,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       const listContainer = document.createElement('md-list');
 
       Object.entries(settings).forEach(([settingName, settingData]) => {
-        const setting = settingData as { type: string, description: string, options?: string[] };
+        const setting = settingData as { id: string, type: string, description: string, options?: string[] };
+        const settingId = setting.id;
         const listItem = document.createElement('md-list-item');
         listItem.innerHTML = `<div slot="headline">${settingName}</div><div slot="supporting-text"></div>`;
         const supportingText = listItem.querySelector('[slot="supporting-text"]') as HTMLElement;
@@ -205,21 +239,37 @@ document.addEventListener('DOMContentLoaded', async () => {
           const container = document.createElement('div');
           container.slot = 'end';
           container.className = 'tri-toggle-container';
-          container.dataset.state = userPreferences[settingName] || 'unset';
+          
+          // Map stored true/false to allow/deny for the UI
+          const storedValue = userPreferences[settingId];
+          let currentState = 'unset';
+          if (storedValue === true) currentState = 'allow';
+          else if (storedValue === false) currentState = 'deny';
+          
+          container.dataset.state = currentState;
           container.innerHTML = `<div class="tri-toggle-thumb"></div>`;
           
           container.addEventListener('click', async () => {
             const states = ['unset', 'allow', 'deny'];
             const next = states[(states.indexOf(container.dataset.state!) + 1) % 3];
             container.dataset.state = next;
-            userPreferences[settingName] = next;
+            
+            // Map allow/deny back to boolean true/false, or delete if unset
+            if (next === 'allow') {
+              userPreferences[settingId] = true;
+            } else if (next === 'deny') {
+              userPreferences[settingId] = false;
+            } else {
+              delete userPreferences[settingId];
+            }
+            
             await savePreferences(userPreferences);
           });
           listItem.appendChild(container);
         
         } else if (setting.type === "RankedList" && setting.options) {
-          const isSet = !!userPreferences[settingName];
-          const statusText = isSet ? `★ Top Choice: ${userPreferences[settingName][0]}` : `Action Required: Tap to rank preferences`;
+          const isSet = !!userPreferences[settingId];
+          const statusText = isSet ? `★ Top Choice: ${userPreferences[settingId][0]}` : `Action Required: Tap to rank preferences`;
           
           // Apply 'status-required' class if not set for CSS targeting in options.css
           const statusClass = isSet ? 'status-set' : 'status-required';
@@ -234,7 +284,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           listItem.appendChild(chevron);
 
           listItem.addEventListener('click', () => {
-            openRankingDialog(settingName, setting.description, isSet ? userPreferences[settingName] : [...setting.options!]);
+            openRankingDialog(settingId, settingName, setting.description, isSet ? userPreferences[settingId] : [...setting.options!]);
           });
         }
         listContainer.appendChild(listItem);

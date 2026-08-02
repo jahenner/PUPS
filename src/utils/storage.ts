@@ -87,3 +87,54 @@ export async function loadPreferences(): Promise<Record<string, any> | null> {
     return null;
   }
 }
+
+export interface ActivityLog {
+  timestamp: number;
+  settingId: string;
+  platform: string;
+  newState: boolean | string;
+}
+
+/**
+ * Appends a new automated setting change to the local activity log.
+ * Keeps the latest 100 entries to prevent infinite storage growth.
+ */
+export async function logActivity(settingId: string, platform: string, newState: boolean | string): Promise<void> {
+  try {
+    const data = await chrome.storage.local.get('pups_activity_logs') as { pups_activity_logs?: ActivityLog[] };
+    const logs: ActivityLog[] = data.pups_activity_logs || [];
+    
+    logs.unshift({ // Add newest to the beginning
+      timestamp: Date.now(),
+      settingId,
+      platform,
+      newState
+    });
+    
+    if (logs.length > 100) logs.pop(); // Enforce rolling limit
+
+    await chrome.storage.local.set({ pups_activity_logs: logs });
+  } catch (error) {
+    console.error("PUPS: Failed to log activity", error);
+  }
+}
+
+/**
+ * Retrieves the user's automated activity history.
+ */
+export async function getActivityLogs(): Promise<ActivityLog[]> {
+  try {
+    const data = await chrome.storage.local.get('pups_activity_logs') as { pups_activity_logs?: ActivityLog[] };
+    return data.pups_activity_logs || [];
+  } catch (error) {
+    console.error("PUPS: Failed to get activity logs", error);
+    return [];
+  }
+}
+
+/**
+ * Clears the user's automated activity history.
+ */
+export async function clearActivityLogs(): Promise<void> {
+  await chrome.storage.local.remove('pups_activity_logs');
+}

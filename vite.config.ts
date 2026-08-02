@@ -1,10 +1,24 @@
 import { defineConfig } from 'vite';
 import { crx } from '@crxjs/vite-plugin';
 import manifest from './manifest.json';
+import { resolve } from 'path';
 
 export default defineConfig({
-  plugins: [crx({ manifest })],
+  plugins: [
+    crx({ manifest }),
+  ],
   build: {
-    chunkSizeWarningLimit: 1000,
-  }
+    rollupOptions: {
+      input: {
+        offscreen: resolve(__dirname, 'src/offscreen/offscreen.html'),
+      }
+    }
+  },
+  server: {
+    port: 5173,
+    strictPort: true,
+    hmr: {
+      port: 5173,
+    },
+  },
 });

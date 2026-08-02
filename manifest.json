@@ -25,20 +25,43 @@
   "options_page": "src/ui/options/options.html",
   "content_scripts": [
     {
-      "matches": ["*://chatgpt.com/*"],
-      "js": ["src/content/chatgpt.ts"]
+      "matches": [
+        "*://chatgpt.com/*"
+      ],
+      "js": [
+        "src/content/chatgpt.ts"
+      ]
+    },
+    {
+      "matches": [
+        "*://*.facebook.com/*"
+      ],
+      "js": [
+        "src/content/facebook.ts"
+      ]
+    },
+    {
+      "matches": [
+        "*://*.amazon.com/*"
+      ],
+      "js": [
+        "src/content/amazon.ts"
+      ]
     }
   ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval';"
+  },
   "permissions": [
     "sidePanel",
     "storage",
     "scripting",
-    "tabs"
+    "tabs",
+    "offscreen"
   ],
   "host_permissions": [
     "*://*.facebook.com/*",
     "*://*.amazon.com/*",
-    "*://*.chatgpt.com/*",
-    "*://*.privacy.openai.com/*"
+    "*://*.chatgpt.com/#settings*"
   ]
 }
