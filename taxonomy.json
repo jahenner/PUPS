@@ -441,28 +441,6 @@
                             "Public / Everyone"
                         ]
                     }
-                },
-                "messaging_permissions": {
-                    "Receive Messages From Friends Of Friends": {
-                        "id": "receive_messages_from_friends_of_friends",
-                        "type": "Bool",
-                        "description": "Allow message requests from mutual connections."
-                    },
-                    "Receive Messages From Groups": {
-                        "id": "receive_messages_from_groups",
-                        "type": "Bool",
-                        "description": "Allow members of your groups to message you."
-                    },
-                    "Receive Messages From Pages You Follow": {
-                        "id": "receive_messages_from_pages_you_follow",
-                        "type": "Bool",
-                        "description": "Allow business pages you follow to send you messages."
-                    },
-                    "Receive Messages From Others": {
-                        "id": "receive_messages_from_others",
-                        "type": "Bool",
-                        "description": "Allow message requests from users outside your network."
-                    }
                 }
             }
         },

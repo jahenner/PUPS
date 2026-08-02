@@ -1,5 +1,5 @@
 export interface SettingsTreeNode {
-    settings: Array<{ id: string; label: string }>;
+    settings: Array<{ id: string; label: string; type?: string }>;
     children: Record<string, SettingsTreeNode>;
 }
 
@@ -9,7 +9,7 @@ export interface SettingsTreeNode {
  * avoiding redundant clicks and navigation.
  */
 export function buildSettingsTree(
-    settingsToScan: Array<{ id: string; label: string; path: string[] }>
+    settingsToScan: Array<{ id: string; label: string; type?: string; path: string[] }>
 ): SettingsTreeNode {
     const root: SettingsTreeNode = { settings: [], children: {} };
     
@@ -21,7 +21,7 @@ export function buildSettingsTree(
             }
             curr = curr.children[p];
         }
-        curr.settings.push({ id: s.id, label: s.label });
+        curr.settings.push({ id: s.id, label: s.label, type: s.type });
     }
     
     return root;

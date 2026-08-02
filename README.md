@@ -1,68 +1,77 @@
-# Personal Unified Privacy Selections (PUPS) Framework 🛡️
+# PUPS: Personal Unified Privacy Selections
 
-*A Georgia Tech Practicum Project bridging the gap between broad browser privacy signals and deep, account-specific configurations.*
-
----
-
-## 📖 Overview
-
-### The Problem: The Illusion of Informed Consent
-Modern digital privacy relies on an impossible standard. Seminal privacy studies show that reading every privacy policy an average consumer encounters would require roughly 250 hours per year, rendering traditional "notice and choice" frameworks functionally obsolete. To exploit this reality, applications frequently deploy **dark patterns** and fragmented legal text to obscure data-sharing configurations. 
-
-While decentralized technical standards have emerged to combat tracking, they contain critical structural gaps:
-* **Cookie Consent Managers:** Operate superficially at the Document Object Model (DOM) layer.
-* **Global Privacy Control (GPC):** Acts as a legally enforceable, but binary and unauthenticated HTTP header signal. 
-
-Neither of these can log into a user's private account profile to manage deep internal configurations, such as data retention windows, account visibility, or algorithmic feed personalization. 
-
-### The Solution: PUPS
-The **Personal Unified Privacy Selections (PUPS)** framework operates as a specialized Personal Information Management System (PIMS). It provides a centralized interface where a user defines their multi-tiered privacy preferences (e.g., strict, balanced, open) just *once*. 
-
-Rather than replacing existing standards like GPC, PUPS explicitly supplements them. It targets the deep, authenticated application settings that browser-level signals simply cannot reach.
+**A Georgia Tech Practicum Project bridging the gap between broad browser privacy signals and deep, account-specific configurations.**
 
 ---
 
-## 🏗️ Architecture: The "Guided Mode"
+PUPS is a localized Personal Information Management System (PIMS) implemented as a Chrome Extension. It reclaims user agency by replacing the cognitive burden of navigating deceptive dark patterns and fragmented privacy menus with a centralized, automated execution engine.
 
-To ensure absolute user privacy, **data never leaves the user's device.** PUPS operates 100% locally as a Manifest V3 Chrome Extension, utilizing the user's existing authenticated browser sessions.
+PUPS allows users to define their privacy boundaries once through a "Single Choice" taxonomy and automatically enforces those settings across disparate, complex digital platforms like Facebook, Amazon, and ChatGPT.
 
-Instead of running invisibly in the background, PUPS utilizes a **Guided Mode** via the Chrome Side Panel. This serves a dual purpose: it automates the configuration while educating the user. By visually driving the browser and forcing the user to watch the extension navigate deeply buried menus, PUPS highlights the sheer tediousness and intentional obfuscation of modern privacy controls.
+## Key Features
 
-**Core Technical Components:**
-1. **The Side Panel UI:** A centralized dashboard where users define their universal privacy taxonomy.
-2. **Local State Management (`chrome.storage`):** Securely stores the user's selections directly within the browser environment.
-3. **Client-Side Fuzzy Matching:** Utilizes lightweight JavaScript string matching (e.g., Fuse.js) injected via Content Scripts to locate semantic privacy toggles despite dynamic or localized UI changes.
-4. **DOM Automation:** Programmatically triggers navigation and click events to align the platform's settings with the user's PUPS configuration.
+- **The "Single Choice" Principle:** A centralized UI where users configure high-level privacy choices (e.g., location tracking, AI model training, behavioral advertising) a single time.
 
-**Supported Pilot Platforms:**
-* Facebook (Social Media)
-* Amazon (E-Commerce)
-* ChatGPT (Productivity & AI)
+- **Distributed State-Machine:** A resilient, background-based navigation orchestrator that manages "dumb" content-script workers. This architecture effortlessly traverses complex DOMs, deeply nested menus, and both Single-Page Applications (SPAs) and Multi-Page Applications (MPAs), maintaining state across hard page reloads.
 
----
+- **On-Device Semantic AI (Zero-Trust Privacy):** Rather than relying on brittle CSS selectors, PUPS uses an entirely local WebAssembly Natural Language Processing (NLP) pipeline. It utilizes the all-MiniLM-L6-v2 model within a secure offscreen document to mathematically map ambiguous corporate jargon to the centralized taxonomy, ensuring a high precision rate without ever sending privacy data to a cloud API.
 
-## 🗂️ The Privacy Taxonomy
+- **KLM-GOMS Friction Reduction:** Empirically reduces the administrative burden of privacy configuration. Automated execution cuts over 170 manual clicks and 16.5 minutes of cognitive load into a single automated action.
 
-To standardize settings across vastly different platforms, the PUPS framework utilizes a unified JSON taxonomy divided into five core categories:
+## Technical Architecture
 
-* **🎯 Advertising & Marketing:** Controls for general ad personalization, behavioral/activity targeting, profile-based targeting (e.g., employment, relationship status), and sensitive ad topics (e.g., politics, alcohol).
-* **🤖 AI & Model Training:** Permissions governing how personal content, voice, and video recordings are used to train artificial intelligence models or improve AI-assisted features.
-* **💾 Data Retention & Usage:** Rules managing how long platforms are allowed to store your history, recordings, and off-platform activity data.
-* **👁️ Profile Visibility & Interactions:** Granular controls dictating the public visibility of your basic information, who can interact with your content, and network discoverability (e.g., search engine linking).
-* **📍 Device & Location Permissions:** Hardware-level permissions governing general location access and approximate location sharing with third parties.
+The framework relies on a dual-engine architecture:
 
----
+- **Navigation (The Orchestrator):** A distributed state-machine managed by a background Service Worker. It processes a linear task queue (NAVIGATE, PROCESS, BACKTRACK) based on JSON platform definitions (accounts.json), dispatching localized commands to content scripts injected into the target page.
 
-## 🚀 Getting Started
+- **Comprehension (The AI Pipeline):** When a content script locates privacy toggles, it scrapes the surrounding text and sends it to the secure offscreen.html environment. The local WebAssembly NLP engine converts this text into vector embeddings, utilizing Cosine Similarity to compare it against the predefined taxonomy.json. If the confidence score exceeds the strict threshold (currently 0.45), the agent safely simulates the necessary React/Angular click events to alter the setting.
 
-*(Installation and setup instructions will be documented here as development progresses.)*
+## Development Setup
 
 ### Prerequisites
-* Google Chrome (v114+ recommended for Side Panel API support)
-* Node.js & npm (for building the extension)
 
----
+- Node.js (v18 or higher recommended)
 
-## 🎓 Academic Context
+- npm (v9 or higher recommended)
 
-This project is developed as a practicum project for the **Georgia Institute of Technology**.
+### Installation
+
+Clone the repository:
+```
+git clone https://github.com/jahenner/PUPS.git
+cd PUPS
+```
+
+Install dependencies (Ensure you are using the modern, stable stack as outlined in our dependency fixes):
+```
+npm install
+```
+
+### Running the Dev Server
+
+To launch the Vite development server with Hot Module Replacement (HMR) for the extension:
+```
+npm run dev
+```
+
+### Loading the Extension in Chrome
+
+- Open Google Chrome and navigate to `chrome://extensions/`.
+
+- Enable Developer mode using the toggle switch in the top right corner.
+
+- Click the Load unpacked button.
+
+- Select the dist directory that was generated in your project folder after running the dev server.
+
+- Pin the PUPS extension to your toolbar for easy access.
+
+## Security and Vulnerability Note
+
+If you experience issues with the Vite dev server failing to connect, ensure you have completely uninstalled the deprecated @crxjs/vite-plugin@beta and are using the stable @latest version along with a modern version of Vite (v6+). You may need to clear your node modules and package-lock.json if old versions persist.
+
+## The Roadmap: The PUPS Token
+
+While the current browser extension automates UI navigation, the long-term vision of this project is to transition PUPS into a web-wide protocol standard.
+
+Because the taxonomy distills complex configurations into a finite set of universally understood choices, an individual's entire privacy profile can be mathematically represented as a cryptographic token of approximately 18 bytes. Ultimately, PUPS aims to bypass fragile user interfaces entirely by transmitting this lightweight payload directly to corporate APIs upon account creation or login, achieving instant, frictionless, protocol-level consent.

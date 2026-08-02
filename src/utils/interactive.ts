@@ -4,13 +4,32 @@
  * for responsiveness instead of standard click events.
  */
 export function simulateClick(element: HTMLElement) {
-    const events = ['pointerover', 'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'];
-    for (const eventType of events) {
-        element.dispatchEvent(new MouseEvent(eventType, {
+    // 1. Gain focus (Many SPAs require the element to be focused before accepting clicks)
+    element.focus({ preventScroll: true });
+
+    // 2. Fire Pointer Events (Modern standard for touch/mouse unified events)
+    const pointerEvents = ['pointerover', 'pointerenter', 'pointerdown', 'pointerup', 'pointerout', 'pointerleave'];
+    for (const type of pointerEvents) {
+        element.dispatchEvent(new PointerEvent(type, {
             bubbles: true,
             cancelable: true,
             view: window,
-            buttons: 1
+            buttons: type === 'pointerdown' ? 1 : 0,
+            pointerId: 1,
+            pointerType: 'mouse',
+            isPrimary: true
+        }));
+    }
+
+    // 3. Fire legacy Mouse Events (Fallback for older React synthetics)
+    const mouseEvents = ['mouseover', 'mouseenter', 'mousedown', 'mouseup', 'mouseout', 'mouseleave', 'click'];
+    for (const type of mouseEvents) {
+        element.dispatchEvent(new MouseEvent(type, {
+            bubbles: true,
+            cancelable: true,
+            view: window,
+            buttons: type === 'mousedown' ? 1 : 0,
+            detail: type === 'click' ? 1 : 0 // React checks event.detail to ensure it's a real click
         }));
     }
 }
@@ -57,4 +76,9 @@ export function highlightElementInUI(element: HTMLElement) {
         element.style.backgroundColor = originalBg;
         element.style.transition = originalTransition;
     }, 2000);
+}
+
+export function closeGenericModal() {
+    const cancelBtn = document.querySelector('.close-x, button[aria-label="Close"], .button-white') as HTMLElement;
+    if(cancelBtn && cancelBtn.offsetParent !== null) simulateClick(cancelBtn);
 }

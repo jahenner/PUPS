@@ -1,4 +1,5 @@
 import taxonomyData from '../../taxonomy.json';
+// @ts-ignore - Suppresses missing type declaration errors for Vite compilation
 import { pipeline, env, cos_sim, PipelineType } from '@huggingface/transformers';
 
 // --- OFFSCREEN ENVIRONMENT FIXES ---
@@ -162,5 +163,33 @@ chrome.runtime.onMessage.addListener((request, _sender, sendResponse) => {
 
     return true; // Keep channel open for async response
   }
+
+  if (request.action === 'COMPARE_TEXTS') {
+        (async () => {
+            try {
+                // FIX: Use our existing Pipeline Singleton instead of the undefined initializeModel()
+                const model = await PipelineSingleton.getInstance();
+                
+                // Embed both strings on the fly
+                const output1 = await model(request.text1, { pooling: 'mean', normalize: true });
+                const output2 = await model(request.text2, { pooling: 'mean', normalize: true });
+                
+                // FIX: Use Array.from(output.data) to safely convert the raw Float32Array to a standard JS Array
+                const tensor1 = Array.from(output1.data) as number[];
+                const tensor2 = Array.from(output2.data) as number[];
+                
+                // Calculate Semantic Similarity
+                const score = cos_sim(tensor1, tensor2);
+                console.log(`PUPS Offscreen: Compared "${request.text1}" vs "${request.text2}" -> Score: ${score}`);
+                
+                sendResponse({ success: true, confidence: score });
+            } catch (error) {
+                console.error("PUPS Offscreen Error during COMPARE_TEXTS:", error);
+                sendResponse({ success: false, confidence: 0 });
+            }
+        })();
+        return true; 
+    }
+    
   return false;
 });

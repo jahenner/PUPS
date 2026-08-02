@@ -74,15 +74,15 @@ document.addEventListener('DOMContentLoaded', () => {
     // Handle Start Scan Button
     if (btnStartScan) {
         btnStartScan.addEventListener('click', async () => {
-            btnStartScan.textContent = 'Scanning...';
+            btnStartScan.textContent = 'Scanning... Please wait.';
             btnStartScan.disabled = true;
             if (scanResults) scanResults.style.display = 'none';
 
-            const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-            if (tab?.id && currentAccountKey) {
-                // Send command to the content script running on the active tab
-                chrome.tabs.sendMessage(tab.id, { action: `${currentAccountKey.toUpperCase()}_START_SCAN` });
-            }
+            // Send command to the BACKGROUND ORCHESTRATOR to start the state machine
+            chrome.runtime.sendMessage({
+                action: 'START_ORCHESTRATOR',
+                payload: { platform: currentAccountKey }
+            });
         });
     }
 
@@ -92,7 +92,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Reset UI defaults
         if (btnStartScan) {
-            btnStartScan.textContent = 'Start Scan';
+            btnStartScan.textContent = 'Start Automation Scan';
             btnStartScan.disabled = false;
         }
         if (scanResults) {
@@ -125,19 +125,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 const setting = taxonomyMap.get(settingId);
                 const settingEl = document.createElement('div');
                 settingEl.className = 'list-item';
-                settingEl.id = `setting-row-${settingId}`; // <-- ADDED ID for the row
+                settingEl.id = `setting-row-${settingId}`; 
                 
-                // Disabling click hover effect since these are just informational in the sidepanel
                 settingEl.style.cursor = 'default'; 
                 
                 if (setting) {
                     settingEl.innerHTML = `
                         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px;">
                             <strong style="margin-bottom: 0;">${setting.name}</strong>
-                            <span id="setting-state-${settingId}" class="state-badge" style="font-size: 12px; font-weight: 500; padding: 2px 6px; border-radius: 4px; background: var(--md-sys-color-surface-container, #F3EDF7); color: var(--md-sys-color-on-surface-variant);">Scanning...</span>
+                            <span id="setting-state-${settingId}" class="state-badge" style="font-size: 12px; font-weight: 500; padding: 2px 6px; border-radius: 4px; background: var(--md-sys-color-surface-container, #F3EDF7); color: var(--md-sys-color-on-surface-variant);">Pending</span>
                         </div>
                         <small>${setting.description}</small>
-                    `; // <-- ADDED ID for the state badge placeholder
+                    `; 
                 } else {
                     settingEl.innerHTML = `
                         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px;">
@@ -161,8 +160,6 @@ chrome.runtime.onMessage.addListener((request, _sender, sendResponse) => {
     }
     
     if (request.action === 'HIGHLIGHT_SETTING_IN_SIDEPANEL') {
-        // We wrap this in an async IIFE (Immediately Invoked Function Expression) 
-        // so we can use await for chrome.storage while still returning 'true' synchronously below.
         (async () => {
             const { settingId, state } = request.payload;
             const rowEl = document.getElementById(`setting-row-${settingId}`);
@@ -182,15 +179,10 @@ chrome.runtime.onMessage.addListener((request, _sender, sendResponse) => {
                     const pupsConfig = (await loadPreferences()) || {};
 
                     console.log(`PUPS DEBUG (Sidepanel): Processing update for settingId: "${settingId}" with UI state: ${state}`);
-                    console.log(`PUPS DEBUG (Sidepanel): Fetched pupsConfig from storage:`, pupsConfig);
 
                     if (state !== null) {
-                        // Check if the user has explicitly set a preference for this setting
-                        console.log(`PUPS DEBUG (Sidepanel): Checking if "${settingId}" exists in pupsConfig... result: ${settingId in pupsConfig}`);
-                        
                         if (settingId in pupsConfig) {
                             const preferredState = pupsConfig[settingId];
-                            console.log(`PUPS DEBUG (Sidepanel): Preferred state in config: ${preferredState} | Current UI state: ${state}`);
                             
                             if (preferredState === state) {
                                 stateEl.innerHTML += ' (Match)';
@@ -201,8 +193,6 @@ chrome.runtime.onMessage.addListener((request, _sender, sendResponse) => {
                                 updateRequired = true;
                             }
                         } else {
-                            console.log(`PUPS DEBUG (Sidepanel): No matching key found in pupsConfig for "${settingId}". Defaulting to "No Preference".`);
-                            // Inform the user they haven't made a selection for this item
                             stateEl.innerHTML += ' (No Preference)';
                         }
                     }
@@ -215,19 +205,20 @@ chrome.runtime.onMessage.addListener((request, _sender, sendResponse) => {
             sendResponse({ updateRequired });
         })();
         
-        // CRITICAL: Return true to tell Chrome we will call sendResponse asynchronously later
         return true; 
     }
 
     if (request.action === 'SCAN_COMPLETE') {
-        const { changesMade, totalSettingsChecked } = request.payload;
+        const { changesMade, totalSettings } = request.payload;
         const resultsEl = document.getElementById('scan-results');
         const btnStartScan = document.getElementById('btn-start-scan') as HTMLButtonElement;
         
         if (resultsEl && btnStartScan) {
             resultsEl.style.display = 'block';
-            resultsEl.textContent = `${changesMade}/${totalSettingsChecked} privacy selections have changed based on your PUPS.`;
+            resultsEl.textContent = `${changesMade}/${totalSettings} privacy selections have changed based on your PUPS.`;
             btnStartScan.textContent = 'Scan Complete';
+            // Disable button slightly to prevent spamming until they pick a new account
+            btnStartScan.disabled = true;
         }
     }
     

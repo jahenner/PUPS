@@ -1,196 +1,176 @@
-import { simulateClick, sleep, isSidepanelOpen, highlightElementInUI } from '../utils/interactive';
-import { buildSettingsTree, traverseSettingsTree } from '../utils/settingsTree';
-import accountsData from '../../accounts.json';
-import taxonomyData from '../../taxonomy.json';
-import { enterSubmenu } from '../utils/dom';
+import { simulateClick, sleep, highlightElementInUI } from '../utils/interactive';
 import { getToggleDataSemantic, warmupMLPipeline } from '../utils/semantic';
 import { logActivity } from '../utils/storage';
+import { enterSubmenu } from '../utils/dom';
 
 const WAIT_TIME_MS = 1500; // Global wait time between all automated clicks
-let settingsScanned = false;
 let isScanning = false;
-let sidepanelHasWarned = false;
 let scanRequested = false;
-
-// Listen for the start command from the sidepanel
-chrome.runtime.onMessage.addListener((request, _sender, _sendResponse) => {
-    if (request.action === 'CHATGPT_START_SCAN') {
-        console.log("PUPS: Received CHATGPT_START_SCAN command from sidepanel.");
-        scanRequested = true;
-    }
-});
+let sidepanelHasWarned = false;
 
 /**
- * Navigates to known tabs and submenus to extract our target privacy settings.
+ * The core loop for ChatGPT. Asks the background orchestrator what to do next.
+ * Because ChatGPT is an SPA, we recursively call this after every action
+ * instead of waiting for a page reload.
  */
-async function scanPrivacySettings(initialDialog: HTMLElement) {
-    isScanning = true;
-    console.log("PUPS: Starting modular privacy setting extraction...");
-    const scrapedState: Record<string, boolean | null> = {};
-    let changesMade = 0;
-    let totalSettingsChecked = 0;
-
-    // 1. Build a map of ID -> Taxonomy Label to resolve the display names dynamically
-    const taxonomyMap = new Map<string, string>();
-    const taxonomy = (taxonomyData as any).unified_privacy_taxonomy;
-    
-    Object.values(taxonomy).forEach((category: any) => {
-        Object.values(category.subcategories).forEach((subcat: any) => {
-            Object.entries(subcat).forEach(([label, data]: [string, any]) => {
-                if (data.id) taxonomyMap.set(data.id, label);
-            });
-        });
-    });
-
-    // 2. Dynamically load supported settings and paths from accounts.json
-    const chatgptConfig = (accountsData.accounts as any).chatgpt.supported_settings;
-    const settingsToScan: Array<{ id: string; label: string; path: string[] }> = [];
-    
-    Object.entries(chatgptConfig).forEach(([id, config]: [string, any]) => {
-        const label = config.ui_label || taxonomyMap.get(id) || id;
+async function processNextTask() {
+    try {
+        console.log("PUPS DEBUG [ChatGPT Worker]: Requesting task from Background Orchestrator...");
+        const response = await chrome.runtime.sendMessage({ action: 'GET_CURRENT_TASK' });
         
-        // Support the new 'paths' array-of-arrays, falling back to legacy 'path' if present
-        const pathsToUse = config.paths || (config.path ? [config.path] : []);
-        
-        pathsToUse.forEach((p: string[]) => {
-            settingsToScan.push({
-                id,
-                label,
-                path: p
-            });
-        });
-    });
+        if (!response || !response.task) {
+            console.log("PUPS DEBUG [ChatGPT Worker]: No active task. Worker going to sleep.");
+            isScanning = false;
+            return;
+        }
 
-    // 3. Build the Tree Structure using our utility
-    const root = buildSettingsTree(settingsToScan);
-    
-    // We cache the sidebar tabs from the main dialog for top-level navigation
-    const tabs = Array.from(initialDialog.querySelectorAll('button[role="tab"]')) as HTMLElement[];
+        const task = response.task;
+        console.log("PUPS DEBUG [ChatGPT Worker]: Received Task Execution Orders:", task);
 
-    // 4. Use the generic tree traversal utility
-    await traverseSettingsTree(root, 0, {
-        onSelectTopLevelTab: async (tabName: string) => {
-            const tabEl = tabs.find(t => t.textContent?.trim().toLowerCase() === tabName.toLowerCase());
+        // Always query the topmost dialog dynamically to prevent "Modal Traps"
+        const dialogs = Array.from(document.querySelectorAll('div[role="dialog"]'));
+        const topmostDialog = dialogs[dialogs.length - 1] as HTMLElement;
+        if (!topmostDialog) {
+            console.error("PUPS ERROR [ChatGPT Worker]: Settings dialog not found!");
+            await chrome.runtime.sendMessage({ action: 'TASK_FAILED', error: "Settings dialog missing" });
+            return;
+        }
+
+        let activePanel = topmostDialog.querySelector('div[role="tabpanel"][data-state="active"]') as HTMLElement;
+        if (!activePanel) activePanel = topmostDialog;
+
+        // ----------------------------------------------------
+        // NAVIGATE
+        // ----------------------------------------------------
+        if (task.type === 'NAVIGATE') {
+            // 1. Try finding a top-level sidebar tab
+            const tabs = Array.from(topmostDialog.querySelectorAll('button[role="tab"]')) as HTMLElement[];
+            const tabEl = tabs.find(t => t.textContent?.trim().toLowerCase() === task.targetName.toLowerCase());
+            
             if (tabEl) {
-                console.log(`PUPS: Clicking top-level tab: ${tabName}`);
+                console.log(`PUPS DEBUG [ChatGPT Worker]: Found top-level tab "${task.targetName}". Clicking...`);
                 highlightElementInUI(tabEl);
-                await sleep(WAIT_TIME_MS);
                 simulateClick(tabEl);
-                await sleep(WAIT_TIME_MS); 
+                await sleep(WAIT_TIME_MS);
+                
+                await chrome.runtime.sendMessage({ action: 'TASK_COMPLETE' });
+                await processNextTask(); // Loop immediately (SPA)
             } else {
-                console.warn(`PUPS: Could not find tab ${tabName}`);
-            }
-        },
-        
-        onEnterSubmenu: async (submenuName: string) => {
-            // Re-query to find the TOPMOST dialog in case a modal is already open
-            const dialogs = Array.from(document.querySelectorAll('div[role="dialog"]'));
-            const topmostDialog = dialogs[dialogs.length - 1] as HTMLElement;
-            
-            let activePanel = topmostDialog.querySelector('div[role="tabpanel"][data-state="active"]') as HTMLElement;
-            if (!activePanel) activePanel = topmostDialog;
-
-            console.log(`PUPS: Entering submenu: ${submenuName}`);
-            return await enterSubmenu(activePanel, submenuName);
-        },
-        
-        onProcessSettings: async (settings) => {
-            // Re-query to find the TOPMOST dialog. This prevents the "modal trap" 
-            // where the script scans the background instead of the foreground popup!
-            const dialogs = Array.from(document.querySelectorAll('div[role="dialog"]'));
-            const topmostDialog = dialogs[dialogs.length - 1] as HTMLElement;
-            
-            let activePanel = topmostDialog.querySelector('div[role="tabpanel"][data-state="active"]') as HTMLElement;
-            if (!activePanel) {
-                console.log("PUPS DEBUG: Active tabpanel not found! Falling back to topmost dialog body.");
-                activePanel = topmostDialog; 
-            }
-
-            for (const setting of settings) {
-                totalSettingsChecked++;
-                const { state, container, toggleBtn } = await getToggleDataSemantic(activePanel, setting.id, setting.label);
-
-                if (state !== null) {
-                    scrapedState[setting.id] = state;
+                // 2. Try finding a submenu inside the active panel
+                console.log(`PUPS DEBUG [ChatGPT Worker]: Checking for submenu "${task.targetName}"...`);
+                const entered = await enterSubmenu(activePanel, task.targetName, WAIT_TIME_MS);
+                
+                if (entered) {
+                    await chrome.runtime.sendMessage({ action: 'TASK_COMPLETE' });
+                    await processNextTask(); // Loop immediately (SPA)
+                } else {
+                    console.error(`PUPS ERROR [ChatGPT Worker]: Target "${task.targetName}" not found in DOM!`);
+                    await chrome.runtime.sendMessage({ action: 'TASK_FAILED', error: `Could not find navigation element: ${task.targetName}` });
                 }
+            }
+        } 
+        
+        // ----------------------------------------------------
+        // PROCESS SETTINGS
+        // ----------------------------------------------------
+        else if (task.type === 'PROCESS') {
+            let localChanges = 0;
+            let localChecked = 0;
 
+            for (const setting of task.settings) {
+                localChecked++;
+                
+                // Re-evaluate active panel in case of dynamic DOM changes mid-process
+                const currentDialogs = Array.from(document.querySelectorAll('div[role="dialog"]'));
+                const currentTopmost = currentDialogs[currentDialogs.length - 1] as HTMLElement;
+                let currentPanel = currentTopmost.querySelector('div[role="tabpanel"][data-state="active"]') as HTMLElement;
+                if (!currentPanel) currentPanel = currentTopmost;
+
+                const { state, container, toggleBtn } = await getToggleDataSemantic(currentPanel, setting.id, setting.label);
+                
                 if (container) {
-                    console.log(`PUPS: Highlighting match for ${setting.id} in ChatGPT UI`);
                     highlightElementInUI(container);
                     
-                    // Broadcast to sidepanel to highlight the corresponding row
-                    const response = await chrome.runtime.sendMessage({
-                        action: 'HIGHLIGHT_SETTING_IN_SIDEPANEL',
-                        payload: { settingId: setting.id, state: state }
-                    });
-                    
-                    await sleep(WAIT_TIME_MS);
-                    if (response && response.updateRequired && toggleBtn) {
-                        console.log(`PUPS: Mismatch detected for ${setting.id}. Updating toggle to correct state!`);
+                    try {
+                        const sidepanelRes = await chrome.runtime.sendMessage({
+                            action: 'HIGHLIGHT_SETTING_IN_SIDEPANEL',
+                            payload: { settingId: setting.id, state: state }
+                        });
                         
-                        // Highlight and click the actual button/switch
-                        highlightElementInUI(toggleBtn);
-                        await sleep(WAIT_TIME_MS); // Give the highlight time to render
-                        simulateClick(toggleBtn);
-                        
-                        // Give the UI time to animate the toggle and save the setting
                         await sleep(WAIT_TIME_MS);
-                        
-                        // Update our scraped state locally to reflect the change
-                        scrapedState[setting.id] = !state;
-                        changesMade++;
 
-                        await logActivity(setting.id, 'ChatGPT', !state);
+                        if (sidepanelRes && sidepanelRes.updateRequired && toggleBtn) {
+                            console.log(`PUPS DEBUG [ChatGPT Worker]: Updating toggle to correct state for ${setting.id}!`);
+                            highlightElementInUI(toggleBtn);
+                            simulateClick(toggleBtn);
+                            await sleep(WAIT_TIME_MS);
+                            localChanges++;
+                            await logActivity(setting.id, 'ChatGPT', !state);
+                        }
+                    } catch (err) {
+                        console.error(`PUPS ERROR [ChatGPT Worker]: Failed to communicate with sidepanel for ${setting.id}`, err);
                     }
                 } else {
-                    console.log(`PUPS DEBUG: Container for ${setting.id} was null, skipping highlight.`);
+                    console.log(`PUPS DEBUG [ChatGPT Worker]: No confident match found for "${setting.label}". Moving to next setting...`);
                 }
             }
-        },
+
+            console.log(`PUPS DEBUG [ChatGPT Worker]: Finished processing batch. ${localChanges} changes made.`);
+            await chrome.runtime.sendMessage({  
+                action: 'TASK_COMPLETE', 
+                payload: { changesMade: localChanges, settingsChecked: localChecked } 
+            });
+            await processNextTask(); // Loop immediately (SPA)
+        } 
         
-        onBacktrack: async (submenuName: string, topLevelTabName?: string) => {
-            console.log(`PUPS: Backtracking from submenu: ${submenuName}`);
+        // ----------------------------------------------------
+        // BACKTRACK
+        // ----------------------------------------------------
+        else if (task.type === 'BACKTRACK') {
+            console.log(`PUPS DEBUG [ChatGPT Worker]: Backtracking from "${task.targetName}".`);
             
             const dialogs = Array.from(document.querySelectorAll('div[role="dialog"]'));
-            const topmostDialog = dialogs[dialogs.length - 1] as HTMLElement;
-
-            // Option 1: If we are in a newly spawned modal popup (meaning >1 dialog is open), 
-            // we need to close it using the 'X' button to return to the parent dialog.
+            
             if (dialogs.length > 1) {
-                const closeBtn = topmostDialog.querySelector('button[aria-label="Close"]') || 
-                                 topmostDialog.querySelector('button[class*="close"]');
+                // We are in a popup modal (e.g. Improve the model). Find the 'Close' or 'Done' button.
+                const topmostDialog = dialogs[dialogs.length - 1];
+                let closeBtn = topmostDialog.querySelector('button[aria-label="Close"]') || 
+                               topmostDialog.querySelector('button[class*="close"]');
+                
+                // ADDED FIX: Fallback for ChatGPT's text-based "Done" button in modal popups
+                if (!closeBtn) {
+                    const allBtns = Array.from(topmostDialog.querySelectorAll('button'));
+                    closeBtn = allBtns.find(b => b.textContent?.trim().toLowerCase() === 'done') || null;
+                }
+
                 if (closeBtn) {
-                    console.log(`PUPS DEBUG: Closing modal popup to backtrack.`);
                     highlightElementInUI(closeBtn as HTMLElement);
-                    await sleep(WAIT_TIME_MS); // Give the highlight time to render
                     simulateClick(closeBtn as HTMLElement);
                     await sleep(WAIT_TIME_MS);
-                    return;
+                } else {
+                    console.warn(`PUPS DEBUG [ChatGPT Worker]: Could not find a Close/Done button on the modal!`);
                 }
-            }
-            
-            // Option 2: Look for a visual 'Back' button within the standard panel
-            const backBtn = topmostDialog.querySelector('button[aria-label="Back"]') || topmostDialog.querySelector('button[class*="back"]');
-            if (backBtn) {
-                highlightElementInUI(backBtn as HTMLElement);
-                simulateClick(backBtn as HTMLElement);
-                await sleep(WAIT_TIME_MS);
-            } 
-            // Option 3: Fallback - Re-click the top-level tab to reset the view
-            else if (topLevelTabName) {
-                const tabEl = tabs.find(t => t.textContent?.trim().toLowerCase() === topLevelTabName.toLowerCase());
-                if (tabEl) {
-                    highlightElementInUI(tabEl);
-                    simulateClick(tabEl);
+            } else if (dialogs.length === 1) {
+                // Standard panel, look for 'Back' button
+                const topmostDialog = dialogs[0];
+                const backBtn = topmostDialog.querySelector('button[aria-label="Back"]') || topmostDialog.querySelector('button[class*="back"]');
+                if (backBtn) {
+                    highlightElementInUI(backBtn as HTMLElement);
+                    simulateClick(backBtn as HTMLElement);
                     await sleep(WAIT_TIME_MS);
+                } else {
+                    console.log(`PUPS DEBUG [ChatGPT Worker]: No back button needed for this context.`);
                 }
             }
-        }
-    });
 
-    console.log("PUPS: Modular Extraction Complete:", scrapedState);
-    isScanning = false;
-    return { scrapedState, changesMade, totalSettingsChecked };
+            await chrome.runtime.sendMessage({ action: 'TASK_COMPLETE' });
+            await processNextTask(); // Loop immediately (SPA)
+        }
+
+    } catch (e) {
+        console.error("PUPS ERROR [ChatGPT Worker]: Lost connection to Orchestrator.", e);
+        isScanning = false;
+    }
 }
 
 /**
@@ -203,48 +183,37 @@ const monitorSettingsDialog = async () => {
         return tabTexts.includes('General') && tabTexts.includes('Data controls');
     });
     
-    if (settingsDialog && !settingsScanned && !isScanning) {
+    if (settingsDialog && !isScanning) {
         if (scanRequested) {
-            const sidepanelOpen = await isSidepanelOpen();
-
-            if (sidepanelOpen) {
-                console.log("PUPS: Settings dialog detected and scan requested.");
-                
-                // Pass the root settings dialog to kick off the scan
-                const result = await scanPrivacySettings(settingsDialog as HTMLElement);
-                console.log("PUPS: Extracted Settings:", result.scrapedState); 
-                
-                // Broadcast final completion metrics to the sidepanel
-                chrome.runtime.sendMessage({
-                    action: 'SCAN_COMPLETE',
-                    payload: {
-                        changesMade: result.changesMade,
-                        totalSettingsChecked: result.totalSettingsChecked
-                    }
-                });
-                
-                settingsScanned = true;
-                scanRequested = false; // Reset the flag
-            } else {
-                console.warn("PUPS: Sidepanel closed during scan request.");
-                scanRequested = false;
-            }
+            console.log("PUPS DEBUG [ChatGPT Worker]: Settings dialog detected and scan requested. Initiating worker loop...");
+            isScanning = true;
+            scanRequested = false; 
+            await processNextTask();
         } else {
             if (!sidepanelHasWarned) {
                 console.warn("PUPS: Settings dialog detected, waiting for user to click 'Start Scan' in sidepanel.");
                 sidepanelHasWarned = true;
             }
         }
-    } else if (!settingsDialog && settingsScanned) {
-        console.log("PUPS: Settings dialog closed. Resetting scan state.");
-        settingsScanned = false;
-        sidepanelHasWarned = false; // Reset warning so it logs cleanly next time
+    } else if (!settingsDialog) {
+        sidepanelHasWarned = false; 
     }
     
     setTimeout(monitorSettingsDialog, 1000); 
 };
 
+// Listen for the explicit wake-up command from the Background Orchestrator
+chrome.runtime.onMessage.addListener((request, _sender, sendResponse) => {
+    if (request.action === 'PING_FOR_TASK') {
+        console.log("PUPS DEBUG [ChatGPT Worker]: Received Wake-Up Ping from Orchestrator.");
+        scanRequested = true;
+        sendResponse({ success: true });
+        return true;
+    }
+    return false;
+});
+
 // Initialize
-console.log("PUPS: Content script active. Monitoring for settings dialog...");
+console.log("PUPS: ChatGPT content script active. Monitoring for settings dialog...");
 warmupMLPipeline();
 monitorSettingsDialog();
